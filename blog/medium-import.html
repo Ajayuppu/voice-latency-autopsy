@@ -35,50 +35,23 @@
 <p>Now, let's get started!</p>
 <h3>Step 1: Clone the Repository and Review the Caller Prompts</h3>
 <h4>1a. Clone the code</h4>
-<pre data-lang="bash"><code>git clone https://github.com/Ajayuppu/voice-latency-autopsy.git
-cd voice-latency-autopsy</code></pre>
+<pre>git clone https://github.com/Ajayuppu/voice-latency-autopsy.git<br>cd voice-latency-autopsy</pre>
 <h4>1b. Check your tools and identity</h4>
-<pre data-lang="bash"><code>aws --version
-python3 --version
-aws sts get-caller-identity
-aws configure get region</code></pre>
+<pre>aws --version<br>python3 --version<br>aws sts get-caller-identity<br>aws configure get region</pre>
 <p>Expected result: AWS CLI v2, Python 3.12 or newer, your IAM identity, and <code>us-east-1</code>.</p>
 <p>IMGPLACEHOLDER03</p>
 <h4>1c. Review the 20 caller prompts</h4>
 <p>The file <code>data/prompts_20_calls.json</code> holds 20 prompts: 10 healthcare clinic scheduling and prescription calls, and 10 banking card-freeze and dispute calls, ranging from short questions to complex multi-part turns.</p>
-<pre data-lang="bash"><code>python3 -c &quot;import json; [print(c[&#x27;id&#x27;], c[&#x27;domain&#x27;], c[&#x27;complexity&#x27;], &#x27;-&#x27;, c[&#x27;text&#x27;]) for c in json.load(open(&#x27;data/prompts_20_calls.json&#x27;))[&#x27;calls&#x27;]]&quot;</code></pre>
-<pre data-lang="json"><code>{
-  &quot;id&quot;: &quot;call-11&quot;,
-  &quot;domain&quot;: &quot;banking&quot;,
-  &quot;complexity&quot;: &quot;short&quot;,
-  &quot;text&quot;: &quot;I lost my debit card. Can you freeze it right now?&quot;
-}</code></pre>
+<pre>python3 -c &quot;import json; [print(c[&#x27;id&#x27;], c[&#x27;domain&#x27;], c[&#x27;complexity&#x27;], &#x27;-&#x27;, c[&#x27;text&#x27;]) for c in json.load(open(&#x27;data/prompts_20_calls.json&#x27;))[&#x27;calls&#x27;]]&quot;</pre>
+<pre>{<br>  &quot;id&quot;: &quot;call-11&quot;,<br>  &quot;domain&quot;: &quot;banking&quot;,<br>  &quot;complexity&quot;: &quot;short&quot;,<br>  &quot;text&quot;: &quot;I lost my debit card. Can you freeze it right now?&quot;<br>}</pre>
 <p>IMGPLACEHOLDER04</p>
 <h3>Step 2: Deploy the KMS Key, Encrypted S3 Bucket and IAM Policy</h3>
 <h4>2a. Review the CloudFormation template</h4>
 <p>Open <code>infra/private-voice-benchmark.yaml</code>. The key parts are:</p>
 <ul><li><code>BenchmarkKey</code>: a customer managed KMS key with <code>EnableKeyRotation: true</code>.</li><li><code>ResultsBucket</code>: encrypted with that key (<code>aws:kms</code>), all public access blocked, TLS required, and objects expire after 7 days.</li><li><code>BenchmarkPolicy</code>: a managed policy that allows only the Bedrock, Transcribe, Polly, S3 and KMS actions the benchmark needs.</li><li><code>EnablePrivateLink</code>: defaults to <code>false</code>, so no interface endpoints are created unless you opt in.</li></ul>
-<pre data-lang="yaml"><code>  ResultsBucket:
-    Type: AWS::S3::Bucket
-    Properties:
-      BucketEncryption:
-        ServerSideEncryptionConfiguration:
-          - BucketKeyEnabled: true
-            ServerSideEncryptionByDefault:
-              SSEAlgorithm: aws:kms
-              KMSMasterKeyID: !GetAtt BenchmarkKey.Arn
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: true
-        BlockPublicPolicy: true
-        IgnorePublicAcls: true
-        RestrictPublicBuckets: true
-      LifecycleConfiguration:
-        Rules:
-          - Id: ExpireBenchmarkArtifacts
-            Status: Enabled
-            ExpirationInDays: !Ref ExpirationDays</code></pre>
+<pre>  ResultsBucket:<br>    Type: AWS::S3::Bucket<br>    Properties:<br>      BucketEncryption:<br>        ServerSideEncryptionConfiguration:<br>          - BucketKeyEnabled: true<br>            ServerSideEncryptionByDefault:<br>              SSEAlgorithm: aws:kms<br>              KMSMasterKeyID: !GetAtt BenchmarkKey.Arn<br>      PublicAccessBlockConfiguration:<br>        BlockPublicAcls: true<br>        BlockPublicPolicy: true<br>        IgnorePublicAcls: true<br>        RestrictPublicBuckets: true<br>      LifecycleConfiguration:<br>        Rules:<br>          - Id: ExpireBenchmarkArtifacts<br>            Status: Enabled<br>            ExpirationInDays: !Ref ExpirationDays</pre>
 <h4>2b. Run the deploy script</h4>
-<pre data-lang="bash"><code>bash scripts/deploy.sh</code></pre>
+<pre>bash scripts/deploy.sh</pre>
 <p>The script checks your tools and credentials, validates the template, deploys the stack <code>voice-latency-autopsy</code>, writes the stack outputs to <code>.env</code>, creates a Python virtual environment and installs the dependencies.</p>
 <p>Expected result: <code>Successfully created/updated stack - voice-latency-autopsy</code>, followed by a table of outputs: <code>ResultsBucketName</code>, <code>KmsKeyArn</code>, <code>BenchmarkPolicyArn</code> and <code>PrivateLinkEnabled = false</code>.</p>
 <p>IMGPLACEHOLDER05</p>
@@ -94,17 +67,9 @@ aws configure get region</code></pre>
 <p>IMGPLACEHOLDER08</p>
 <h3>Step 3: Generate the 20 Caller WAV Files with Amazon Polly</h3>
 <h4>3a. Generate the audio</h4>
-<pre data-lang="bash"><code>source .venv/bin/activate
-python -m src.generate_audio</code></pre>
+<pre>source .venv/bin/activate<br>python -m src.generate_audio</pre>
 <p>The script calls <code>SynthesizeSpeech</code> with <code>OutputFormat="pcm"</code> and <code>SampleRate="16000"</code>, and wraps the PCM bytes in a WAV header.</p>
-<pre data-lang="python"><code>response = polly.synthesize_speech(
-    Engine=SETTINGS.polly_engine,
-    VoiceId=SETTINGS.polly_caller_voice,
-    OutputFormat=&quot;pcm&quot;,
-    SampleRate=str(SETTINGS.input_sample_rate),
-    Text=text,
-    TextType=&quot;text&quot;,
-)</code></pre>
+<pre>response = polly.synthesize_speech(<br>    Engine=SETTINGS.polly_engine,<br>    VoiceId=SETTINGS.polly_caller_voice,<br>    OutputFormat=&quot;pcm&quot;,<br>    SampleRate=str(SETTINGS.input_sample_rate),<br>    Text=text,<br>    TextType=&quot;text&quot;,<br>)</pre>
 <p>Expected result: one line per call with its duration and the detected end of speech, for example <code>call-11: 3055.0 ms, speech ends at 2950 ms</code>, and the files <code>audio/call-01.wav</code> to <code>audio/call-20.wav</code>.</p>
 <p>IMGPLACEHOLDER09</p>
 <h4>3b. Listen to a few recordings</h4>
@@ -117,39 +82,21 @@ python -m src.generate_audio</code></pre>
 <h3>Step 4: Run Pipeline A: Amazon Transcribe Streaming, Amazon Ergo and Amazon Polly</h3>
 <h4>4a. Understand the Pipeline A flow</h4>
 <ol><li>The harness streams the caller WAV to Amazon Transcribe Streaming in real time.</li><li>When Transcribe returns the final transcript, the text goes to Amazon Ergo with <code>ConverseStream</code>.</li><li>As soon as Ergo finishes its first sentence, that sentence goes to Amazon Polly, which streams back audio.</li><li>The timers record each stage.</li></ol>
-<pre data-lang="python"><code>response = bedrock.converse_stream(
-    modelId=SETTINGS.ergo_model_id,  # us.amazon.ergo-1.0
-    system=[{&quot;text&quot;: SYSTEM_PROMPT}],
-    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;text&quot;: transcript}]}],
-    # Amazon Ergo rejects the temperature field, so only maxTokens is sent.
-    inferenceConfig={&quot;maxTokens&quot;: SETTINGS.max_tokens},
-)</code></pre>
-<pre data-lang="python"><code>response = polly.synthesize_speech(
-    Engine=SETTINGS.polly_engine,
-    VoiceId=SETTINGS.polly_agent_voice,
-    OutputFormat=&quot;pcm&quot;,
-    SampleRate=str(SETTINGS.input_sample_rate),
-    Text=text,
-    TextType=&quot;text&quot;,
-)</code></pre>
+<pre>response = bedrock.converse_stream(<br>    modelId=SETTINGS.ergo_model_id,  # us.amazon.ergo-1.0<br>    system=[{&quot;text&quot;: SYSTEM_PROMPT}],<br>    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;text&quot;: transcript}]}],<br>    # Amazon Ergo rejects the temperature field, so only maxTokens is sent.<br>    inferenceConfig={&quot;maxTokens&quot;: SETTINGS.max_tokens},<br>)</pre>
+<pre>response = polly.synthesize_speech(<br>    Engine=SETTINGS.polly_engine,<br>    VoiceId=SETTINGS.polly_agent_voice,<br>    OutputFormat=&quot;pcm&quot;,<br>    SampleRate=str(SETTINGS.input_sample_rate),<br>    Text=text,<br>    TextType=&quot;text&quot;,<br>)</pre>
 <h4>4b. Gotcha: <code>aws login</code> credentials and the AWS CRT clients</h4>
 <p>I signed in to the AWS CLI with <code>aws login</code>, and <code>aws sts get-caller-identity</code> worked fine. My first Pipeline A run still failed, because <code>amazon-transcribe</code> signs requests with the AWS Common Runtime (CRT) credential chain, and that chain cannot read an <code>aws login</code> session. Pipeline B hit the same wall, because <code>aws-sdk-bedrock-runtime</code> also uses the CRT.</p>
 <p>The fix is in <code>src/config.py</code>. Before any call, <code>ensure_sdk_credentials()</code> asks boto3, which can read the <code>aws login</code> session, for the credentials it resolved, and copies them into <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> and <code>AWS_SESSION_TOKEN</code> for the CRT clients. Pipeline B also passes the same credentials explicitly when it builds the SDK client. Because <code>aws login</code> sessions are short-lived, <code>refresh_sdk_credentials()</code> renews them before every call, so a long 20-call run doesn't expire halfway through. Nothing is printed or written to disk.</p>
-<pre data-lang="python"><code>creds = boto3.Session().get_credentials()  # boto3 can read an aws login session
-frozen = creds.get_frozen_credentials()    # refreshes the session if it is about to expire
-os.environ[&quot;AWS_ACCESS_KEY_ID&quot;] = frozen.access_key
-os.environ[&quot;AWS_SECRET_ACCESS_KEY&quot;] = frozen.secret_key
-if frozen.token:
-    os.environ[&quot;AWS_SESSION_TOKEN&quot;] = frozen.token</code></pre>
+<pre>creds = boto3.Session().get_credentials()  # boto3 can read an aws login session<br>frozen = creds.get_frozen_credentials()    # refreshes the session if it is about to expire<br>os.environ[&quot;AWS_ACCESS_KEY_ID&quot;] = frozen.access_key<br>os.environ[&quot;AWS_SECRET_ACCESS_KEY&quot;] = frozen.secret_key<br>if frozen.token:<br>    os.environ[&quot;AWS_SESSION_TOKEN&quot;] = frozen.token</pre>
 <h4>4c. Gotcha: Amazon Ergo spends tokens on reasoning</h4>
 <p>My first Ergo calls came back with little or no answer text. Amazon Ergo is a reasoning model, and it spends output tokens on reasoning before it writes the spoken reply. With <code>maxTokens</code> set to 200, that budget could be used up before the reply was finished. I raised <code>maxTokens</code> to 1024 first, and the benchmark now defaults to 4096 (<code>MAX_TOKENS</code>), which leaves plenty of room. In the 20-call run, every Ergo reply ended with <code>stopReason=end_turn</code>, and the largest output was 1,511 tokens, well above the 200 I started with.</p>
 <p>This also shows up in the cost. Ergo reported 580 output tokens per call on average, while its spoken replies averaged about 200 characters, far more than the spoken reply itself needs, which fits a model that reasons before it answers.</p>
 <h4>4d. Smoke test with two calls</h4>
-<pre data-lang="bash"><code>python -m src.benchmark --pipeline a --limit 2 --no-upload</code></pre>
+<pre>python -m src.benchmark --pipeline a --limit 2 --no-upload</pre>
 <p>Expected result: two lines such as <code>call-01 [A_cascaded] first audio 2439.2 ms, total 2552.2 ms, est. cost USD 0.003748</code>, and the transcript and reply saved in <code>results/benchmark_results.json</code>.</p>
 <p>IMGPLACEHOLDER12</p>
 <h4>4e. Check the Transcribe transcripts</h4>
-<pre data-lang="bash"><code>python3 -c &quot;import json; [print(r[&#x27;call_id&#x27;], &#x27;|&#x27;, r[&#x27;transcript&#x27;], &#x27;=&gt;&#x27;, r[&#x27;response_text&#x27;]) for r in json.load(open(&#x27;results/benchmark_results.json&#x27;)) if r[&#x27;pipeline&#x27;]==&#x27;A_cascaded&#x27;]&quot;</code></pre>
+<pre>python3 -c &quot;import json; [print(r[&#x27;call_id&#x27;], &#x27;|&#x27;, r[&#x27;transcript&#x27;], &#x27;=&gt;&#x27;, r[&#x27;response_text&#x27;]) for r in json.load(open(&#x27;results/benchmark_results.json&#x27;)) if r[&#x27;pipeline&#x27;]==&#x27;A_cascaded&#x27;]&quot;</pre>
 <p>Expected result: the Transcribe transcript closely matches the prompt text, and Amazon Ergo's reply is one to three short spoken sentences.</p>
 <p>IMGPLACEHOLDER13</p>
 <h3>Step 5: Run Pipeline B: Amazon Nova 2.5 Sonic</h3>
@@ -159,31 +106,18 @@ if frozen.token:
 <p>The model responds with <code>completionStart</code>, the caller's transcript (role <code>USER</code>), the assistant text, <code>audioOutput</code> chunks, <code>usageEvent</code> token counts and <code>completionEnd</code>.</p>
 <h4>5b. Gotcha: knowing when Nova 2.5 Sonic has finished its turn</h4>
 <p>My first Pipeline B runs hung after the reply. I was waiting for <code>completionEnd</code>, but Nova 2.5 Sonic keeps the session open for the next caller turn, so it doesn't send <code>completionEnd</code> until the client closes the session. What it does send at the end of the reply is a <code>contentEnd</code> event for the assistant's <code>AUDIO</code> content with <code>stopReason</code> set to <code>END_TURN</code>. Once I treated that event as the end of the turn, every call finished cleanly.</p>
-<pre data-lang="python"><code>elif &quot;contentEnd&quot; in event:
-    ce = event[&quot;contentEnd&quot;]
-    if ce.get(&quot;type&quot;) == &quot;AUDIO&quot; and ce.get(&quot;stopReason&quot;) == &quot;END_TURN&quot; and &quot;first_audio&quot; in self.marks:
-        # Nova 2.5 Sonic keeps the session open, so completionEnd only arrives
-        # after the session is closed. This event marks the end of the reply.
-        self.marks[&quot;turn_end&quot;] = now
-        self.done.set()</code></pre>
+<pre>elif &quot;contentEnd&quot; in event:<br>    ce = event[&quot;contentEnd&quot;]<br>    if ce.get(&quot;type&quot;) == &quot;AUDIO&quot; and ce.get(&quot;stopReason&quot;) == &quot;END_TURN&quot; and &quot;first_audio&quot; in self.marks:<br>        # Nova 2.5 Sonic keeps the session open, so completionEnd only arrives<br>        # after the session is closed. This event marks the end of the reply.<br>        self.marks[&quot;turn_end&quot;] = now<br>        self.done.set()</pre>
 <p>Nova 2.5 Sonic can also start a reply during a pause in the middle of a longer caller turn, then cancel it with a <code>contentEnd</code> whose <code>stopReason</code> is <code>INTERRUPTED</code> when the caller keeps talking. The code drops the text of those cancelled replies. This happened once in the 20-call run, on <code>call-19</code>.</p>
-<pre data-lang="python"><code>config = await AsyncBedrockRuntimeConfig.resolve(
-    region=SETTINGS.region,
-    transport=AWSCRTHTTPClient(),  # HTTP/2 is required for bidirectional streaming
-)
-client = AsyncBedrockRuntimeClient(config=config)
-stream = await client.invoke_model_with_bidirectional_stream(
-    InvokeModelWithBidirectionalStreamOperationInput(model_id=&quot;amazon.nova-2-5-sonic&quot;)
-)</code></pre>
+<pre>config = await AsyncBedrockRuntimeConfig.resolve(<br>    region=SETTINGS.region,<br>    transport=AWSCRTHTTPClient(),  # HTTP/2 is required for bidirectional streaming<br>)<br>client = AsyncBedrockRuntimeClient(config=config)<br>stream = await client.invoke_model_with_bidirectional_stream(<br>    InvokeModelWithBidirectionalStreamOperationInput(model_id=&quot;amazon.nova-2-5-sonic&quot;)<br>)</pre>
 <h4>5c. Smoke test with two calls</h4>
-<pre data-lang="bash"><code>python -m src.benchmark --pipeline b --limit 2 --no-upload</code></pre>
+<pre>python -m src.benchmark --pipeline b --limit 2 --no-upload</pre>
 <p>Expected result: two lines such as <code>call-01 [B_nova_sonic] first audio 1062.2 ms, total 1601.4 ms, est. cost USD 0.00207</code>, and reply audio saved to <code>results/audio/B_nova_sonic_call-01_reply.wav</code>.</p>
 <p>IMGPLACEHOLDER14</p>
 <h4>5d. Listen to the replies</h4>
 <p>Play the reply WAV files from both pipelines for the same call and compare how natural they sound.</p>
 <h3>Step 6: Run the Full 20-Call Benchmark and Compare</h3>
 <h4>6a. Run both pipelines on all 20 calls</h4>
-<pre data-lang="bash"><code>bash scripts/run_benchmark.sh</code></pre>
+<pre>bash scripts/run_benchmark.sh</pre>
 <p>The script generates any missing caller audio, runs Pipeline A and then Pipeline B across all 20 calls, writes the results, uploads them to the encrypted bucket, and draws the chart.</p>
 <p>Expected result: a Markdown comparison table printed in the terminal, and the files <code>results/benchmark_results.csv</code>, <code>results/benchmark_results.json</code>, <code>results/benchmark_summary.json</code>, <code>results/benchmark_table.md</code> and <code>results/latency_breakdown.png</code>.</p>
 <p>IMGPLACEHOLDER15</p>
@@ -196,7 +130,7 @@ stream = await client.invoke_model_with_bidirectional_stream(
 <h3>Step 7 (Optional): Turn On the Private VPC and PrivateLink Endpoints</h3>
 <p>Interface VPC endpoints cost about USD 0.01 per hour each, which is why they are off by default. If you want to test the private network path:</p>
 <h4>7a. Redeploy with PrivateLink enabled</h4>
-<pre data-lang="bash"><code>ENABLE_PRIVATE_LINK=true bash scripts/deploy.sh</code></pre>
+<pre>ENABLE_PRIVATE_LINK=true bash scripts/deploy.sh</pre>
 <p>This adds a VPC <code>10.42.0.0/16</code> with one private subnet and no internet gateway, interface endpoints for <code>com.amazonaws.us-east-1.bedrock-runtime</code>, <code>com.amazonaws.us-east-1.transcribestreaming</code> and <code>com.amazonaws.us-east-1.polly</code>, an S3 gateway endpoint, and VPC Flow Logs delivered to the results bucket.</p>
 <h4>7b. Check the endpoints</h4>
 <ol><li>Open the <strong>VPC</strong> console and choose <strong>Endpoints</strong>.</li><li>Confirm the three interface endpoints and the S3 gateway endpoint show <strong>Available</strong>.</li></ol>
@@ -207,11 +141,11 @@ stream = await client.invoke_model_with_bidirectional_stream(
 <p>Because <code>EnablePrivateLink</code> stayed <code>false</code> during the pay-per-use run, no VPC Flow Logs objects were generated in this benchmark run.</p>
 <h3>Benchmark Results: Pipeline A vs. Pipeline B</h3>
 <h4>Per-stage latency</h4>
-<table><thead><tr><th>Stage</th><th>Pipeline A p50 (ms)</th><th>Pipeline A p95 (ms)</th><th>Pipeline B p50 (ms)</th><th>Pipeline B p95 (ms)</th></tr></thead><tbody><tr><td>STT first partial (from first audio sent)</td><td>654</td><td>738</td><td>n/a</td><td>n/a</td></tr><tr><td>STT final transcript (from end of speech)</td><td>672</td><td>765</td><td>n/a</td><td>n/a</td></tr><tr><td>LLM time to first token (Amazon Ergo)</td><td>1,958</td><td>3,197</td><td>n/a</td><td>n/a</td></tr><tr><td>LLM total (Amazon Ergo)</td><td>1,996</td><td>3,262</td><td>n/a</td><td>n/a</td></tr><tr><td>TTS time to first audio byte (Amazon Polly)</td><td>110</td><td>185</td><td>n/a</td><td>n/a</td></tr><tr><td>Nova Sonic caller transcript (from end of speech)</td><td>n/a</td><td>n/a</td><td>602</td><td>744</td></tr><tr><td>Nova Sonic first assistant text (from end of speech)</td><td>n/a</td><td>n/a</td><td>865</td><td>1,007</td></tr><tr><td><strong>End-to-end: end of speech to first agent audio</strong></td><td><strong>2,625</strong></td><td><strong>3,856</strong></td><td><strong>975</strong></td><td><strong>1,117</strong></td></tr><tr><td>End-to-end: end of speech to last agent audio</td><td>2,702</td><td>3,985</td><td>1,766</td><td>2,164</td></tr></tbody></table>
+<pre>Stage                                                | Pipeline A p50 (ms) | Pipeline A p95 (ms) | Pipeline B p50 (ms) | Pipeline B p95 (ms)<br>STT first partial (from first audio sent)            | 654                 | 738                 | n/a                 | n/a<br>STT final transcript (from end of speech)            | 672                 | 765                 | n/a                 | n/a<br>LLM time to first token (Amazon Ergo)                | 1,958               | 3,197               | n/a                 | n/a<br>LLM total (Amazon Ergo)                              | 1,996               | 3,262               | n/a                 | n/a<br>TTS time to first audio byte (Amazon Polly)          | 110                 | 185                 | n/a                 | n/a<br>Nova Sonic caller transcript (from end of speech)    | n/a                 | n/a                 | 602                 | 744<br>Nova Sonic first assistant text (from end of speech) | n/a                 | n/a                 | 865                 | 1,007<br>End-to-end: end of speech to first agent audio       | 2,625               | 3,856               | 975                 | 1,117<br>End-to-end: end of speech to last agent audio        | 2,702               | 3,985               | 1,766               | 2,164</pre>
 <h4>Cost per call</h4>
-<table><thead><tr><th>Metric</th><th>Pipeline A</th><th>Pipeline B</th></tr></thead><tbody><tr><td>Estimated cost per call, mean (USD)</td><td>0.00647</td><td>0.00287</td></tr><tr><td>Input tokens per call, mean</td><td>117</td><td>1,179</td></tr><tr><td>Output tokens per call, mean</td><td>580</td><td>191</td></tr><tr><td>Failed calls out of 20</td><td>0</td><td>0</td></tr></tbody></table>
+<pre>Metric                              | Pipeline A | Pipeline B<br>Estimated cost per call, mean (USD) | 0.00647    | 0.00287<br>Input tokens per call, mean         | 117        | 1,179<br>Output tokens per call, mean        | 580        | 191<br>Failed calls out of 20              | 0          | 0</pre>
 <h4>Results by call type</h4>
-<table><thead><tr><th>Call type</th><th>Calls</th><th>Pipeline A end-to-end first audio p50 (ms)</th><th>Pipeline B end-to-end first audio p50 (ms)</th></tr></thead><tbody><tr><td>Healthcare clinic</td><td>10</td><td>2,692</td><td>992</td></tr><tr><td>Banking card support</td><td>10</td><td>2,265</td><td>959</td></tr><tr><td>Short turns</td><td>6</td><td>2,519</td><td>1,031</td></tr><tr><td>Medium turns</td><td>8</td><td>2,819</td><td>986</td></tr><tr><td>Complex turns</td><td>6</td><td>-306</td><td>880</td></tr></tbody></table>
+<pre>Call type            | Calls | Pipeline A end-to-end first audio p50 (ms) | Pipeline B end-to-end first audio p50 (ms)<br>Healthcare clinic    | 10    | 2,692                                      | 992<br>Banking card support | 10    | 2,265                                      | 959<br>Short turns          | 6     | 2,519                                      | 1,031<br>Medium turns         | 8     | 2,819                                      | 986<br>Complex turns        | 6     | -306                                       | 880</pre>
 <h4>What the autopsy showed</h4>
 <p>Amazon Ergo dominated Pipeline A. The final Transcribe transcript arrived about 672 ms after the caller stopped speaking at p50, and Polly produced its first audio byte about 110 ms after it was asked. In between, Ergo took 1,958 ms at p50 and 3,197 ms at p95 just to produce its first token, and its full response took 1,996 ms at p50. Starting Polly on Ergo's first sentence helped, but it couldn't hide a model that spends most of its time reasoning before it says anything. Pipeline A ended up at 2,625 ms p50 and 3,856 ms p95 from the end of the caller's speech to the first agent audio.</p>
 <p>Pipeline B, Amazon Nova 2.5 Sonic, answered in 975 ms at p50 and 1,117 ms at p95. That is about 2.7 times faster than Pipeline A at p50 and about 3.5 times faster at p95, and it was also steadier: its slowest call took 1,138 ms. It was cheaper too, at USD 0.00287 per call on average compared with USD 0.00647 for Pipeline A. Neither pipeline got under the 500 ms reference, though. Even Nova 2.5 Sonic left roughly a second of silence after the caller stopped talking, so there is still room to tune endpointing and prompts.</p>
@@ -221,10 +155,10 @@ stream = await client.invoke_model_with_bidirectional_stream(
 <ul><li><strong>Amazon Polly</strong> for the 20 caller recordings and Pipeline A replies: USD 16 per million characters for neural voices (USD 30 for generative). In my run: USD 0.095 (USD 0.030 for the 20 caller recordings, 1,905 characters, plus USD 0.065 for the Pipeline A replies, 4,050 characters).</li><li><strong>Amazon Transcribe Streaming</strong>: USD 0.0001667 per second of audio. In my run: USD 0.024 for 20 calls (142 seconds of streamed audio, including the trailing silence).</li><li><strong>Amazon Ergo</strong> (<code>us.amazon.ergo-1.0</code>, US Geo): USD 1.10 per million input tokens and USD 3.30 per million output tokens. In my run: USD 0.041 for 20 calls (2,339 input and 11,609 output tokens).</li><li><strong>Amazon Nova 2.5 Sonic</strong>: USD 3.00 per million speech input tokens, USD 12.00 per million speech output tokens, USD 0.33 per million text input tokens and USD 2.75 per million text output tokens. In my run: USD 0.057 for 20 calls (5,603 speech input, 17,972 text input, 2,602 speech output and 1,218 text output tokens).</li><li><strong>Amazon S3 and AWS KMS</strong>: a few cents at most for a small number of objects and requests; the KMS key has no monthly charge until it is used beyond the free request allowance, and it is deleted at cleanup.</li><li><strong>AWS PrivateLink (optional)</strong>: about USD 0.01 per hour per interface endpoint per Availability Zone, plus data processing. Three endpoints for one hour are about USD 0.03.</li></ul>
 <p><strong>Total for the default run (without PrivateLink): estimated under USD 0.50.</strong> The actual total from my live run, based on reported usage and list prices: about <strong>USD 0.22</strong>.</p>
 <h3>Cleanup (in this order)</h3>
-<ol><li>Run the teardown script:</li></ol>
-<pre data-lang="bash"><code>bash scripts/teardown.sh</code></pre>
+<p>1. Run the teardown script:</p>
+<pre>bash scripts/teardown.sh</pre>
 <ol><li>The script empties the results bucket (including any object versions), deletes the CloudFormation stack, waits for deletion, and checks that the stack, bucket and any VPC endpoints are gone.</li><li>If you attached the benchmark policy to an IAM user, detach it if you no longer need it.</li><li>Delete the local virtual environment and generated audio if you want:</li></ol>
-<pre data-lang="bash"><code>rm -rf .venv audio results/audio</code></pre>
+<pre>rm -rf .venv audio results/audio</pre>
 <p>IMGPLACEHOLDER18</p>
 <p><strong>Note:</strong> the KMS key is scheduled for deletion with a 7-day waiting period. You are not charged for a key while it is pending deletion.</p>
 <h3>Troubleshooting</h3>
