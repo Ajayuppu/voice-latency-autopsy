@@ -1,0 +1,126 @@
+{
+  "description": "20 realistic customer support voice prompts: 10 healthcare clinic calls and 10 banking card-support calls, mixed short, medium and complex turns. generate_audio.py turns each prompt into a 16 kHz mono WAV caller utterance with Amazon Polly.",
+  "sample_rate_hz": 16000,
+  "calls": [
+    {
+      "id": "call-01",
+      "domain": "healthcare",
+      "complexity": "short",
+      "text": "Hi, I'd like to book an appointment with Dr. Patel next week."
+    },
+    {
+      "id": "call-02",
+      "domain": "healthcare",
+      "complexity": "short",
+      "text": "Can you tell me if the clinic is open on Saturday?"
+    },
+    {
+      "id": "call-03",
+      "domain": "healthcare",
+      "complexity": "medium",
+      "text": "I need to reschedule my follow-up appointment from Tuesday morning to sometime Thursday afternoon."
+    },
+    {
+      "id": "call-04",
+      "domain": "healthcare",
+      "complexity": "medium",
+      "text": "I'm calling to check whether my prescription for metformin is ready for pickup at the pharmacy."
+    },
+    {
+      "id": "call-05",
+      "domain": "healthcare",
+      "complexity": "complex",
+      "text": "My daughter has had a fever since last night, and I want to know if I should bring her in today or wait for her pediatrician tomorrow morning."
+    },
+    {
+      "id": "call-06",
+      "domain": "healthcare",
+      "complexity": "medium",
+      "text": "Could you remind me what documents I need to bring for my first visit as a new patient?"
+    },
+    {
+      "id": "call-07",
+      "domain": "healthcare",
+      "complexity": "complex",
+      "text": "I moved last month, and I need to update my address and insurance information before my appointment on the fifteenth."
+    },
+    {
+      "id": "call-08",
+      "domain": "healthcare",
+      "complexity": "short",
+      "text": "How do I request a refill for my blood pressure medication?"
+    },
+    {
+      "id": "call-09",
+      "domain": "healthcare",
+      "complexity": "complex",
+      "text": "I got a bill for my lab work last week, but I thought my insurance covered it. Can you explain the charges and tell me who I should talk to?"
+    },
+    {
+      "id": "call-10",
+      "domain": "healthcare",
+      "complexity": "medium",
+      "text": "I'm running late for my ten thirty appointment. Is it still okay if I arrive fifteen minutes later?"
+    },
+    {
+      "id": "call-11",
+      "domain": "banking",
+      "complexity": "short",
+      "text": "I lost my debit card. Can you freeze it right now?"
+    },
+    {
+      "id": "call-12",
+      "domain": "banking",
+      "complexity": "short",
+      "text": "What is the daily limit for ATM withdrawals?"
+    },
+    {
+      "id": "call-13",
+      "domain": "banking",
+      "complexity": "medium",
+      "text": "I see a charge of eighty-nine dollars from a store I've never shopped at. How do I dispute it?"
+    },
+    {
+      "id": "call-14",
+      "domain": "banking",
+      "complexity": "medium",
+      "text": "I want to replace my credit card because the magnetic stripe stopped working, but the card itself isn't lost."
+    },
+    {
+      "id": "call-15",
+      "domain": "banking",
+      "complexity": "complex",
+      "text": "Someone called me pretending to be from the bank and asked for my PIN. I didn't give it, but I'm worried. What should I do to protect my accounts?"
+    },
+    {
+      "id": "call-16",
+      "domain": "banking",
+      "complexity": "medium",
+      "text": "Can I set up a travel notice so my card isn't blocked while I'm overseas next month?"
+    },
+    {
+      "id": "call-17",
+      "domain": "banking",
+      "complexity": "complex",
+      "text": "My card was declined twice at the grocery store this morning even though I have money in my account. Can you check if there's a hold or a fraud block on it?"
+    },
+    {
+      "id": "call-18",
+      "domain": "banking",
+      "complexity": "short",
+      "text": "How long does a disputed transaction usually take to resolve?"
+    },
+    {
+      "id": "call-19",
+      "domain": "banking",
+      "complexity": "complex",
+      "text": "I froze my card yesterday, but I just found it in my jacket. Can I unfreeze it myself, or do I need to order a new one?"
+    },
+    {
+      "id": "call-20",
+      "domain": "banking",
+      "complexity": "medium",
+      "text": "I'd like to know if there are any fees for using my debit card at an ATM outside your network."
+    }
+  ]
+}

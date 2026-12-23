@@ -1,0 +1,34 @@
+%% Architecture: private voice agent latency autopsy on AWS
+%% Mermaid source for docs/architecture.png (Medium does not render Mermaid, so publish the PNG).
+flowchart LR
+  subgraph HARNESS["Benchmark harness (Python, runs the same 20 caller WAV files through both pipelines)"]
+    WAV["20 caller utterances<br/>16 kHz mono WAV<br/>(Amazon Polly, generated once)"]
+    TIMER["Millisecond timers<br/>t0 = caller stops speaking"]
+    REPORT["results/*.csv, *.json<br/>latency_breakdown.png"]
+  end
+
+  subgraph ACCOUNT["Your AWS account - us-east-1"]
+    subgraph PRIV["Optional private VPC (EnablePrivateLink=true)"]
+      VPCE["AWS PrivateLink interface endpoints<br/>bedrock-runtime | transcribestreaming | polly<br/>+ S3 gateway endpoint<br/>VPC Flow Logs to S3"]
+    end
+    subgraph A["Pipeline A: cascaded"]
+      STT["Amazon Transcribe Streaming"]
+      ERGO["Amazon Ergo<br/>us.amazon.ergo-1.0<br/>ConverseStream"]
+      POLLY["Amazon Polly<br/>neural, PCM 16 kHz"]
+      STT --> ERGO --> POLLY
+    end
+    subgraph B["Pipeline B: unified speech-to-speech"]
+      SONIC["Amazon Nova 2.5 Sonic<br/>amazon.nova-2-5-sonic<br/>InvokeModelWithBidirectionalStream"]
+    end
+    S3[("Amazon S3 results bucket<br/>SSE-KMS, public access blocked<br/>7-day lifecycle")]
+    KMS["AWS KMS customer managed key<br/>rotation enabled"]
+  end
+
+  WAV --> STT
+  WAV --> SONIC
+  POLLY --> TIMER
+  SONIC --> TIMER
+  TIMER --> REPORT
+  REPORT --> S3
+  KMS -. encrypts .-> S3
+  VPCE -. private path .-> SONIC

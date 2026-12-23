@@ -1,0 +1,315 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Private voice agent latency benchmark. Creates a KMS customer managed key, a
+  private KMS-encrypted S3 bucket for caller audio, agent replies, transcripts and
+  results (7-day expiry), and a least-privilege IAM managed policy. Optionally
+  (EnablePrivateLink=true) creates a private VPC with interface endpoints for
+  Bedrock Runtime, Transcribe Streaming and Polly, an S3 gateway endpoint, and
+  VPC Flow Logs to the bucket.
+
+Parameters:
+  EnablePrivateLink:
+    Type: String
+    Default: "false"
+    AllowedValues: ["false", "true"]
+    Description: >-
+      Set to true to create the optional private VPC and PrivateLink interface
+      endpoints. Interface endpoints cost about USD 0.01 per hour per endpoint
+      per Availability Zone, so the default is false.
+  ExpirationDays:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    Description: Days after which audio, transcripts and results in the bucket expire.
+
+Conditions:
+  UsePrivateLink: !Equals [!Ref EnablePrivateLink, "true"]
+
+Resources:
+  BenchmarkKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Encrypts caller audio, agent replies, transcripts and benchmark results
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EnableAccountAdmin
+            Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+            Action: "kms:*"
+            Resource: "*"
+          - Sid: AllowLogDeliveryForFlowLogs
+            Effect: Allow
+            Principal:
+              Service: delivery.logs.amazonaws.com
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  BenchmarkKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/${AWS::StackName}-audio"
+      TargetKeyId: !Ref BenchmarkKey
+
+  ResultsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${AWS::StackName}-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - BucketKeyEnabled: true
+            ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt BenchmarkKey.Arn
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireBenchmarkArtifacts
+            Status: Enabled
+            ExpirationInDays: !Ref ExpirationDays
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: Project
+          Value: voice-latency-autopsy
+
+  ResultsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ResultsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt ResultsBucket.Arn
+              - !Sub "${ResultsBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+          - Sid: AWSLogDeliveryWrite
+            Effect: Allow
+            Principal:
+              Service: delivery.logs.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub "${ResultsBucket.Arn}/flow-logs/AWSLogs/${AWS::AccountId}/*"
+            Condition:
+              StringEquals:
+                s3:x-amz-acl: bucket-owner-full-control
+                aws:SourceAccount: !Ref AWS::AccountId
+          - Sid: AWSLogDeliveryAclCheck
+            Effect: Allow
+            Principal:
+              Service: delivery.logs.amazonaws.com
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt ResultsBucket.Arn
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  BenchmarkPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-benchmark"
+      Description: Least-privilege permissions to run the voice latency benchmark
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: NovaSonicBidirectionalStream
+            Effect: Allow
+            Action: bedrock:InvokeModelWithBidirectionalStream
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/amazon.nova-2-5-sonic"
+          - Sid: ErgoConverseStreamViaUsProfile
+            Effect: Allow
+            Action:
+              - bedrock:InvokeModel
+              - bedrock:InvokeModelWithResponseStream
+            Resource:
+              - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.ergo-1.0"
+              - !Sub "arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/amazon.ergo-1.0"
+              - !Sub "arn:${AWS::Partition}:bedrock:us-east-2::foundation-model/amazon.ergo-1.0"
+              - !Sub "arn:${AWS::Partition}:bedrock:us-west-1::foundation-model/amazon.ergo-1.0"
+              - !Sub "arn:${AWS::Partition}:bedrock:us-west-2::foundation-model/amazon.ergo-1.0"
+          - Sid: TranscribeStreaming
+            Effect: Allow
+            Action: transcribe:StartStreamTranscription
+            Resource: "*"
+          - Sid: PollySynthesis
+            Effect: Allow
+            Action:
+              - polly:SynthesizeSpeech
+              - polly:DescribeVoices
+            Resource: "*"
+          - Sid: ResultsBucketList
+            Effect: Allow
+            Action:
+              - s3:ListBucket
+              - s3:GetBucketLocation
+            Resource: !GetAtt ResultsBucket.Arn
+          - Sid: ResultsObjects
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:PutObject
+              - s3:DeleteObject
+            Resource: !Sub "${ResultsBucket.Arn}/*"
+          - Sid: UseBenchmarkKey
+            Effect: Allow
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+            Resource: !GetAtt BenchmarkKey.Arn
+
+  # ---------------------------------------------------------------------------
+  # Optional private networking (only when EnablePrivateLink=true)
+  # ---------------------------------------------------------------------------
+  BenchmarkVpc:
+    Type: AWS::EC2::VPC
+    Condition: UsePrivateLink
+    Properties:
+      CidrBlock: 10.42.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-vpc"
+
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      CidrBlock: 10.42.1.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private"
+
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-rt"
+
+  PrivateRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: UsePrivateLink
+    Properties:
+      SubnetId: !Ref PrivateSubnet
+      RouteTableId: !Ref PrivateRouteTable
+
+  EndpointSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Condition: UsePrivateLink
+    Properties:
+      GroupDescription: Allow HTTPS from inside the benchmark VPC to the interface endpoints
+      VpcId: !Ref BenchmarkVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.42.0.0/16
+
+  BedrockRuntimeEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.bedrock-runtime"
+      VpcEndpointType: Interface
+      PrivateDnsEnabled: true
+      SubnetIds: [!Ref PrivateSubnet]
+      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+
+  TranscribeStreamingEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.transcribestreaming"
+      VpcEndpointType: Interface
+      PrivateDnsEnabled: true
+      SubnetIds: [!Ref PrivateSubnet]
+      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+
+  PollyEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.polly"
+      VpcEndpointType: Interface
+      PrivateDnsEnabled: true
+      SubnetIds: [!Ref PrivateSubnet]
+      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+
+  S3GatewayEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Condition: UsePrivateLink
+    Properties:
+      VpcId: !Ref BenchmarkVpc
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.s3"
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref PrivateRouteTable]
+
+  BenchmarkFlowLog:
+    Type: AWS::EC2::FlowLog
+    Condition: UsePrivateLink
+    Properties:
+      ResourceId: !Ref BenchmarkVpc
+      ResourceType: VPC
+      TrafficType: ALL
+      LogDestinationType: s3
+      LogDestination: !Sub "${ResultsBucket.Arn}/flow-logs/"
+      MaxAggregationInterval: 60
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-flow-logs"
+
+Outputs:
+  ResultsBucketName:
+    Description: KMS-encrypted S3 bucket for audio, transcripts and results
+    Value: !Ref ResultsBucket
+  KmsKeyArn:
+    Description: Customer managed KMS key ARN
+    Value: !GetAtt BenchmarkKey.Arn
+  BenchmarkPolicyArn:
+    Description: Least-privilege managed policy for the identity that runs the benchmark
+    Value: !Ref BenchmarkPolicy
+  PrivateLinkEnabled:
+    Value: !Ref EnablePrivateLink
+  VpcId:
+    Condition: UsePrivateLink
+    Value: !Ref BenchmarkVpc
+  PrivateSubnetId:
+    Condition: UsePrivateLink
+    Value: !Ref PrivateSubnet
+  BedrockRuntimeEndpointId:
+    Condition: UsePrivateLink
+    Value: !Ref BedrockRuntimeEndpoint

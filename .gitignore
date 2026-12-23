@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+credentials
+
+# Generated audio (rebuild with scripts/run_benchmark.sh)
+audio/
+results/*.wav
+results/*.mp3
+results/*.pcm
+
+# Benchmark outputs are kept out of git until the live run is reviewed
+results/*.csv
+results/*.json
+results/*.md
+results/*.png
+!results/.gitkeep
+
+# AWS / CloudFormation temp files
+.aws-sam/
+packaged-*.yaml
+cfn-*.json
+*.stack-outputs.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

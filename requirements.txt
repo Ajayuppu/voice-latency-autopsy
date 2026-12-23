@@ -1,0 +1,9 @@
+# Runtime dependencies (Python 3.12+)
+# boto3[crt] brings awscrt 0.38.x, which the Bedrock Runtime SDK needs for HTTP/2
+# bidirectional streaming. amazon-transcribe 0.6.4 declares awscrt~=0.26.1 but imports
+# and streams correctly on awscrt 0.38.x, so it is installed with --no-deps by
+# scripts/deploy.sh (see README "Dependency note").
+boto3[crt]==1.45.7
+aws-sdk-bedrock-runtime[awscrt]==0.15.0
+# amazon-transcribe==0.6.4 is installed separately with --no-deps (see below)
+matplotlib==3.11.2
