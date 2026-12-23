@@ -209,7 +209,7 @@ Expected result: `Successfully created/updated stack - voice-latency-autopsy`, f
 2. Choose **Stacks**, then `voice-latency-autopsy`.
 3. Open the **Resources** tab.
 
-[SCREENSHOT: CloudFormation console, stack voice-latency-autopsy, Resources tab listing the KMS key, alias, S3 bucket, bucket policy and IAM managed policy with CREATE_COMPLETE status]
+![CloudFormation console Resources tab for stack voice-latency-autopsy listing the KMS key, alias, IAM managed policy, S3 bucket and bucket policy, all with CREATE_COMPLETE status](images/01-cfn-resources.png)
 *Figure: The stack resources after deployment.*
 
 #### 2d. Check the S3 bucket encryption
@@ -219,7 +219,7 @@ Expected result: `Successfully created/updated stack - voice-latency-autopsy`, f
 
 Expected result: SSE-KMS with the customer managed key `alias/voice-latency-autopsy-audio`, and **Block all public access** set to On.
 
-[SCREENSHOT: Amazon S3 console, bucket Properties tab showing default encryption SSE-KMS with the customer managed key and Block all public access On]
+![Amazon S3 console bucket Properties tab showing default encryption with SSE-KMS and the customer managed key ARN](images/02-s3-bucket-properties.png)
 *Figure: The results bucket is encrypted with the customer managed KMS key.*
 
 #### 2e. Check the KMS key rotation
@@ -227,7 +227,7 @@ Expected result: SSE-KMS with the customer managed key `alias/voice-latency-auto
 1. Open the **AWS KMS** console and choose **Customer managed keys**.
 2. Choose the key with alias `voice-latency-autopsy-audio`, then the **Key rotation** tab.
 
-[SCREENSHOT: AWS KMS console, customer managed key key rotation tab showing automatic key rotation enabled]
+![AWS KMS console Key material and rotations tab for the customer managed key showing automatic key rotation Enabled with a 365-day rotation period](images/03-kms-key-rotation.png)
 *Figure: Automatic rotation is enabled on the benchmark KMS key.*
 
 ### Step 3: Generate the 20 Caller WAV Files with Amazon Polly
@@ -268,10 +268,10 @@ Play `audio/call-01.wav` and `audio/call-17.wav` locally to confirm they sound l
 
 Expected result: 20 WAV files, each showing **Server-side encryption: AWS KMS**.
 
-[SCREENSHOT: Amazon S3 console, voice-latency-autopsy/caller-audio/ prefix listing 20 WAV files]
+![Amazon S3 console showing the voice-latency-autopsy/caller-audio/ prefix with 20 caller WAV files, call-01.wav to call-20.wav](images/04-s3-caller-audio.png)
 *Figure: The caller recordings stored in the KMS-encrypted bucket.*
 
-[SCREENSHOT: Amazon S3 console, object properties of caller-audio/call-01.wav showing Server-side encryption AWS KMS and the key ARN]
+![Amazon S3 console object properties of caller-audio/call-01.wav showing server-side encryption with AWS KMS and the customer managed key ARN](images/05-s3-object-kms.png)
 *Figure: Each caller recording is encrypted with the customer managed key.*
 
 ### Step 4: Run Pipeline A: Amazon Transcribe Streaming, Amazon Ergo and Amazon Polly
@@ -423,7 +423,7 @@ Expected result: a Markdown comparison table printed in the terminal, and the fi
 1. In the **Amazon S3** console, open `voice-latency-autopsy/results/`.
 2. Check that the CSV, JSON and Markdown files are there and encrypted with AWS KMS.
 
-[SCREENSHOT: Amazon S3 console, voice-latency-autopsy/results/ prefix listing benchmark_results.csv, benchmark_results.json, benchmark_summary.json and benchmark_table.md]
+![Amazon S3 console showing the voice-latency-autopsy/results/ prefix with benchmark_results.csv, benchmark_results.json, benchmark_summary.json and benchmark_table.md](images/06-s3-results.png)
 *Figure: Benchmark results uploaded to the encrypted results bucket.*
 
 #### 6c. Open the latency chart
@@ -532,11 +532,8 @@ bash scripts/teardown.sh
 rm -rf .venv audio results/audio
 ```
 
-[SCREENSHOT: Terminal output of scripts/teardown.sh ending with "Teardown complete"]
-*Figure: Cleaning up all benchmark resources.*
-
-[SCREENSHOT: CloudFormation console, Stacks list showing voice-latency-autopsy no longer present (or status DELETE_COMPLETE with deleted stacks visible)]
-*Figure: The stack has been deleted.*
+![Terminal output of scripts/teardown.sh ending with Teardown complete, followed by describe-stacks reporting the stack does not exist and head-bucket returning 404 Not Found](images/t09-teardown.png)
+*Figure: Cleaning up all benchmark resources and confirming the stack and bucket are gone.*
 
 **Note:** the KMS key is scheduled for deletion with a 7-day waiting period. You are not charged for a key while it is pending deletion.
 

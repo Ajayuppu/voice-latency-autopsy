@@ -45,3 +45,7 @@ docs/drawio-render/*.png
 
 # Unblurred raw screenshots (local only, never push raw AWS account IDs)
 screenshots-raw/
+
+# Local exports for Google Docs (never push)
+exports/
+*.docx
