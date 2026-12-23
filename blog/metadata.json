@@ -2,7 +2,13 @@
   "title": "Why Your Voice AI Feels Robotic: A Millisecond-by-Millisecond Autopsy of Private Voice Agents on AWS",
   "subtitle": "Run the same 20 customer calls through a cascaded voice pipeline and Amazon Nova 2.5 Sonic in your own AWS account, and see exactly where every millisecond goes.",
   "author": "Ajay Uppu",
-  "tags": ["aws", "amazon-bedrock", "generative-ai", "voice-ai", "latency"],
+  "tags": [
+    "aws",
+    "amazon-bedrock",
+    "generative-ai",
+    "voice-ai",
+    "latency"
+  ],
   "hero_image": "images/reinvent-elevenlabs-slide.jpg",
-  "status": "draft - live 20-call us-east-1 results included; console screenshots pending"
+  "status": "draft - live 20-call results and 8 terminal screenshots included; 6 live AWS Console screenshots and teardown pending"
 }

@@ -42,3 +42,6 @@ cfn-*.json
 
 # Intermediate diagram renders
 docs/drawio-render/*.png
+
+# Unblurred raw screenshots (local only, never push raw AWS account IDs)
+screenshots-raw/

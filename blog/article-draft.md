@@ -134,7 +134,7 @@ aws configure get region
 
 Expected result: AWS CLI v2, Python 3.12 or newer, your IAM identity, and `us-east-1`.
 
-[SCREENSHOT: Terminal showing aws --version, python3 --version, aws sts get-caller-identity (account ID redacted) and the region us-east-1]
+![Terminal output showing aws --version, python3 --version, aws sts get-caller-identity with the account ID blurred, and AWS_REGION set to us-east-1](images/t01-aws-cli-identity.png)
 *Figure: Checking the AWS CLI, Python version, identity and Region before deploying.*
 
 #### 1c. Review the 20 caller prompts
@@ -154,7 +154,7 @@ python3 -c "import json; [print(c['id'], c['domain'], c['complexity'], '-', c['t
 }
 ```
 
-[SCREENSHOT: Terminal listing the 20 prompts with their call ID, domain and complexity]
+![Terminal output listing all 20 caller prompts across healthcare and banking domains with complexity labels](images/t02-prompts-list.png)
 *Figure: The 20 caller prompts used for both pipelines.*
 
 ### Step 2: Deploy the KMS Key, Encrypted S3 Bucket and IAM Policy
@@ -200,7 +200,7 @@ The script checks your tools and credentials, validates the template, deploys th
 
 Expected result: `Successfully created/updated stack - voice-latency-autopsy`, followed by a table of outputs: `ResultsBucketName`, `KmsKeyArn`, `BenchmarkPolicyArn` and `PrivateLinkEnabled = false`.
 
-[SCREENSHOT: Terminal output of scripts/deploy.sh showing the stack deployment finishing and the stack outputs table]
+![Terminal output of scripts/deploy.sh finishing the CloudFormation deployment and printing the stack outputs table with account ID and KMS key ID blurred](images/t03-deploy-outputs.png)
 *Figure: Deploying the benchmark infrastructure with one command.*
 
 #### 2c. Check the stack in the CloudFormation console
@@ -254,7 +254,7 @@ response = polly.synthesize_speech(
 
 Expected result: one line per call with its duration and the detected end of speech, for example `call-11: 3055.0 ms, speech ends at 2950 ms`, and the files `audio/call-01.wav` to `audio/call-20.wav`.
 
-[SCREENSHOT: Terminal output of python -m src.generate_audio listing the 20 generated WAV files with durations]
+![Terminal output of python -m src.generate_audio listing all 20 generated caller WAV files with durations and speech-end timestamps](images/t04-generate-audio.png)
 *Figure: Generating the 20 caller recordings once with Amazon Polly.*
 
 #### 3b. Listen to a few recordings
@@ -333,7 +333,7 @@ python -m src.benchmark --pipeline a --limit 2 --no-upload
 
 Expected result: two lines such as `call-01 [A_cascaded] first audio 2439.2 ms, total 2552.2 ms, est. cost USD 0.003748`, and the transcript and reply saved in `results/benchmark_results.json`.
 
-[SCREENSHOT: Terminal output of the Pipeline A smoke test with two calls, showing first-audio and total latency for each call]
+![Terminal output of the Pipeline A two-call smoke test showing first-audio latency, total latency, and estimated cost for call-01 and call-02](images/t05-pipeline-a-smoke.png)
 *Figure: Smoke testing Pipeline A on two calls before the full run.*
 
 #### 4e. Check the Transcribe transcripts
@@ -344,7 +344,7 @@ python3 -c "import json; [print(r['call_id'], '|', r['transcript'], '=>', r['res
 
 Expected result: the Transcribe transcript closely matches the prompt text, and Amazon Ergo's reply is one to three short spoken sentences.
 
-[SCREENSHOT: Terminal showing the Transcribe transcripts and Amazon Ergo replies for the Pipeline A smoke test]
+![Terminal output showing Amazon Transcribe Streaming transcripts paired with Amazon Ergo spoken replies for the first four calls](images/t06-pipeline-a-transcripts.png)
 *Figure: Checking that Pipeline A transcribed and answered the calls correctly.*
 
 ### Step 5: Run Pipeline B: Amazon Nova 2.5 Sonic
@@ -396,7 +396,7 @@ python -m src.benchmark --pipeline b --limit 2 --no-upload
 
 Expected result: two lines such as `call-01 [B_nova_sonic] first audio 1062.2 ms, total 1601.4 ms, est. cost USD 0.00207`, and reply audio saved to `results/audio/B_nova_sonic_call-01_reply.wav`.
 
-[SCREENSHOT: Terminal output of the Pipeline B smoke test with two calls using Amazon Nova 2.5 Sonic]
+![Terminal output of the Pipeline B two-call smoke test with Amazon Nova 2.5 Sonic showing first-audio latency, total latency, and estimated cost](images/t07-pipeline-b-smoke.png)
 *Figure: Smoke testing Pipeline B on two calls.*
 
 #### 5d. Listen to the replies
@@ -415,7 +415,7 @@ The script generates any missing caller audio, runs Pipeline A and then Pipeline
 
 Expected result: a Markdown comparison table printed in the terminal, and the files `results/benchmark_results.csv`, `results/benchmark_results.json`, `results/benchmark_summary.json`, `results/benchmark_table.md` and `results/latency_breakdown.png`.
 
-[SCREENSHOT: Terminal output of scripts/run_benchmark.sh showing per-call lines for both pipelines and the comparison table]
+![Terminal output of scripts/run_benchmark.sh showing per-call timings for Pipeline A and Pipeline B, the p50/p95 comparison table, and the encrypted S3 upload](images/t08-full-benchmark.png)
 *Figure: Running the full 20-call benchmark.*
 
 #### 6b. Check the results in S3
@@ -450,8 +450,7 @@ This adds a VPC `10.42.0.0/16` with one private subnet and no internet gateway, 
 1. Open the **VPC** console and choose **Endpoints**.
 2. Confirm the three interface endpoints and the S3 gateway endpoint show **Available**.
 
-[SCREENSHOT: VPC console, Endpoints page listing the bedrock-runtime, transcribestreaming and polly interface endpoints and the S3 gateway endpoint with status Available]
-*Figure: PrivateLink endpoints for the voice services.*
+In my live benchmark run, I kept `EnablePrivateLink=false` to avoid hourly interface endpoint charges, so this optional console view is omitted here.
 
 #### 7c. Check the flow logs
 
@@ -459,8 +458,7 @@ Flow logs arrive in S3 after a few minutes. To see them from inside the VPC, run
 
 **Note:** running the benchmark from your laptop still uses the public service endpoints, even when the VPC endpoints exist. Private routing only applies to clients inside the VPC.
 
-[SCREENSHOT: Amazon S3 console, flow-logs/AWSLogs/<account-id>/vpcflowlogs/ prefix showing delivered VPC Flow Logs objects]
-*Figure: VPC Flow Logs delivered to the results bucket.*
+Because `EnablePrivateLink` stayed `false` during the pay-per-use run, no VPC Flow Logs objects were generated in this benchmark run.
 
 ### Benchmark Results: Pipeline A vs. Pipeline B
 
