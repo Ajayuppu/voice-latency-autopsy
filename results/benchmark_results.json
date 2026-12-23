@@ -1,0 +1,1502 @@
+[
+  {
+    "call_id": "call-01",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 3162.5,
+    "stt_ttfb_ms": 634.1,
+    "stt_final_ms": 755.9,
+    "llm_ttft_ms": 1521.9,
+    "llm_total_ms": 1571.7,
+    "tts_ttfb_ms": 155.8,
+    "tts_total_ms": 268.8,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2439.2,
+    "e2e_total_ms": 2552.2,
+    "input_tokens": 115,
+    "output_tokens": 307,
+    "estimated_cost_usd": 0.003748,
+    "transcript": "Hi, I'd like to book an appointment with Doctor Patel next week.",
+    "response_text": "I can help with that. What day and time next week would work best for your appointment with Doctor Patel?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 104,
+      "polly_requests": [
+        "I can help with that.",
+        "What day and time next week would work best for your appointment with Doctor Patel?"
+      ],
+      "streamed_audio_seconds": 5.66,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-02",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 2300.0,
+    "stt_ttfb_ms": 742.6,
+    "stt_final_ms": 634.5,
+    "llm_ttft_ms": 1366.0,
+    "llm_total_ms": 1445.2,
+    "tts_ttfb_ms": 185.1,
+    "tts_total_ms": 280.0,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2240.9,
+    "e2e_total_ms": 2335.8,
+    "input_tokens": 111,
+    "output_tokens": 290,
+    "estimated_cost_usd": 0.003847,
+    "transcript": "Can you tell me if the clinic is open on Saturday?",
+    "response_text": "I don\u2019t have the clinic\u2019s current Saturday hours, so I can\u2019t confirm. Please check with the clinic directly before visiting.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 123,
+      "polly_requests": [
+        "I don\u2019t have the clinic\u2019s current Saturday hours, so I can\u2019t confirm.",
+        "Please check with the clinic directly before visiting."
+      ],
+      "streamed_audio_seconds": 4.8,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-03",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 4512.5,
+    "stt_ttfb_ms": 637.4,
+    "stt_final_ms": 711.1,
+    "llm_ttft_ms": 2846.6,
+    "llm_total_ms": 2883.0,
+    "tts_ttfb_ms": 82.8,
+    "tts_total_ms": 223.3,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 3641.0,
+    "e2e_total_ms": 3781.5,
+    "input_tokens": 116,
+    "output_tokens": 955,
+    "estimated_cost_usd": 0.00696,
+    "transcript": "I need to reschedule my follow-up appointment from Tuesday morning to sometime Thursday afternoon.",
+    "response_text": "I can help with that. Could you please provide your full name and the date of your current Tuesday appointment so I can check Thursday afternoon availability?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 157,
+      "polly_requests": [
+        "I can help with that.",
+        "Could you please provide your full name and the date of your current Tuesday appointment so I can check Thursday afternoon availability?"
+      ],
+      "streamed_audio_seconds": 7.01,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-04",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 4212.5,
+    "stt_ttfb_ms": 656.2,
+    "stt_final_ms": 685.1,
+    "llm_ttft_ms": 1946.2,
+    "llm_total_ms": 1981.3,
+    "tts_ttfb_ms": 92.0,
+    "tts_total_ms": 165.1,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2731.0,
+    "e2e_total_ms": 2804.1,
+    "input_tokens": 118,
+    "output_tokens": 552,
+    "estimated_cost_usd": 0.004926,
+    "transcript": "I'm calling to check whether my prescription for metformin is ready for pickup at the pharmacy.",
+    "response_text": "I can help check that for you. Could you please provide your full name and date of birth, or the prescription number?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 116,
+      "polly_requests": [
+        "I can help check that for you.",
+        "Could you please provide your full name and date of birth, or the prescription number?"
+      ],
+      "streamed_audio_seconds": 6.71,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-05",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 6212.5,
+    "stt_ttfb_ms": 660.1,
+    "stt_final_ms": 674.8,
+    "llm_ttft_ms": 3929.3,
+    "llm_total_ms": 4061.9,
+    "tts_ttfb_ms": 104.0,
+    "tts_total_ms": 523.8,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 4729.4,
+    "e2e_total_ms": 5149.3,
+    "input_tokens": 129,
+    "output_tokens": 1511,
+    "estimated_cost_usd": 0.013957,
+    "transcript": "My daughter has had a fever since last night, and I want to know if I should bring her in today or wait for her pediatrician tomorrow morning.",
+    "response_text": "I\u2019m sorry\u2014please call her pediatrician\u2019s after-hours line or a local nurse triage service now for guidance rather than waiting until tomorrow. Seek emergency care immediately if she is struggling to breathe, hard to wake, having a seizure, or has blue lips, a stiff neck, or a rash that doesn\u2019t fade when pressed; a baby under 3 months with a temperature of 100.4\u00b0F (38\u00b0C) or higher needs urgent assessment now. How old is she, and what has her temperature been?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 461,
+      "polly_requests": [
+        "I\u2019m sorry\u2014please call her pediatrician\u2019s after-hours line or a local nurse triage service now for guidance rather than waiting until tomorrow.",
+        "Seek emergency care immediately if she is struggling to breathe, hard to wake, having a seizure, or has blue lips, a stiff neck, or a rash that doesn\u2019t fade when pressed; a baby under 3 months with a temperature of 100.4\u00b0F (38\u00b0C) or higher needs urgent assessment now. How old is she, and what has her temperature been?"
+      ],
+      "streamed_audio_seconds": 8.71,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-06",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 3900.0,
+    "stt_ttfb_ms": 724.4,
+    "stt_final_ms": 762.4,
+    "llm_ttft_ms": 1969.5,
+    "llm_total_ms": 2053.0,
+    "tts_ttfb_ms": 98.8,
+    "tts_total_ms": 226.3,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2864.5,
+    "e2e_total_ms": 2992.0,
+    "input_tokens": 118,
+    "output_tokens": 558,
+    "estimated_cost_usd": 0.007662,
+    "transcript": "Could you remind me what documents I need to bring for my first visit as a new patient?",
+    "response_text": "For most first visits, bring a photo ID, your insurance card if you have one, and any referral, medical records, or forms requested in your appointment confirmation. A current list of your medicines and allergies is also helpful, but please check with the clinic for its exact requirements.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 289,
+      "polly_requests": [
+        "For most first visits, bring a photo ID, your insurance card if you have one, and any referral, medical records, or forms requested in your appointment confirmation.",
+        "A current list of your medicines and allergies is also helpful, but please check with the clinic for its exact requirements."
+      ],
+      "streamed_audio_seconds": 6.4,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-07",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 5562.5,
+    "stt_ttfb_ms": 678.5,
+    "stt_final_ms": 671.7,
+    "llm_ttft_ms": 1858.4,
+    "llm_total_ms": 1923.0,
+    "tts_ttfb_ms": 113.1,
+    "tts_total_ms": 200.7,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2652.6,
+    "e2e_total_ms": 2740.3,
+    "input_tokens": 123,
+    "output_tokens": 388,
+    "estimated_cost_usd": 0.004952,
+    "transcript": "I moved last month and I need to update my address and insurance information before my appointment on the 15th.",
+    "response_text": "I can help update your address and insurance before your appointment. May I have your full name and date of birth to verify your identity?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 137,
+      "polly_requests": [
+        "I can help update your address and insurance before your appointment.",
+        "May I have your full name and date of birth to verify your identity?"
+      ],
+      "streamed_audio_seconds": 8.06,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-08",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 2962.5,
+    "stt_ttfb_ms": 652.0,
+    "stt_final_ms": 676.3,
+    "llm_ttft_ms": 1947.5,
+    "llm_total_ms": 1989.3,
+    "tts_ttfb_ms": 89.3,
+    "tts_total_ms": 189.6,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2740.1,
+    "e2e_total_ms": 2840.4,
+    "input_tokens": 111,
+    "output_tokens": 476,
+    "estimated_cost_usd": 0.005339,
+    "transcript": "How do I request a refill for my blood pressure medication?",
+    "response_text": "Call your pharmacy or use its app or website to request a refill. If no refills remain, ask the pharmacist to send a renewal request to your prescriber\u2019s clinic for review.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 171,
+      "polly_requests": [
+        "Call your pharmacy or use its app or website to request a refill.",
+        "If no refills remain, ask the pharmacist to send a renewal request to your prescriber\u2019s clinic for review."
+      ],
+      "streamed_audio_seconds": 5.46,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-09",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 6992.5,
+    "stt_ttfb_ms": 684.9,
+    "stt_final_ms": 635.3,
+    "llm_ttft_ms": 1993.3,
+    "llm_total_ms": 2039.1,
+    "tts_ttfb_ms": 133.1,
+    "tts_total_ms": 388.3,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": -488.8,
+    "e2e_total_ms": -233.6,
+    "input_tokens": 118,
+    "output_tokens": 560,
+    "estimated_cost_usd": 0.006984,
+    "transcript": "I got a bill for my lab work last week, but I thought my insurance covered it.",
+    "response_text": "I\u2019m sorry\u2014that\u2019s confusing. I can help compare the bill with your insurer\u2019s explanation of benefits to see whether the claim is still processing or part of the cost was left to you. Do you have both documents handy?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 214,
+      "polly_requests": [
+        "I\u2019m sorry\u2014that\u2019s confusing.",
+        "I can help compare the bill with your insurer\u2019s explanation of benefits to see whether the claim is still processing or part of the cost was left to you. Do you have both documents handy?"
+      ],
+      "streamed_audio_seconds": 9.49,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-10",
+    "pipeline": "A_cascaded",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 5080.0,
+    "stt_ttfb_ms": 657.8,
+    "stt_final_ms": 642.5,
+    "llm_ttft_ms": 1340.3,
+    "llm_total_ms": 1435.8,
+    "tts_ttfb_ms": 94.3,
+    "tts_total_ms": 220.8,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2131.8,
+    "e2e_total_ms": 2258.3,
+    "input_tokens": 127,
+    "output_tokens": 377,
+    "estimated_cost_usd": 0.005959,
+    "transcript": "I'm running late for my 10:30 appointment. Is it still OK if I arrive 15 minutes later?",
+    "response_text": "It depends on the clinic\u2019s schedule, so I can\u2019t guarantee they\u2019ll still see you. Please call the front desk now to let them know you expect to arrive around 10:45 and confirm whether they can accommodate you.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 207,
+      "polly_requests": [
+        "It depends on the clinic\u2019s schedule, so I can\u2019t guarantee they\u2019ll still see you.",
+        "Please call the front desk now to let them know you expect to arrive around 10:45 and confirm whether they can accommodate you."
+      ],
+      "streamed_audio_seconds": 7.58,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-11",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 3055.0,
+    "stt_ttfb_ms": 683.9,
+    "stt_final_ms": 651.9,
+    "llm_ttft_ms": 2816.3,
+    "llm_total_ms": 2878.6,
+    "tts_ttfb_ms": 137.2,
+    "tts_total_ms": 391.0,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 1931.9,
+    "e2e_total_ms": 2185.8,
+    "input_tokens": 105,
+    "output_tokens": 725,
+    "estimated_cost_usd": 0.00689,
+    "transcript": "I lost my debit card.",
+    "response_text": "I\u2019m sorry\u2014that\u2019s stressful. Please lock or freeze the card in your banking app if you can, then report it lost through your bank\u2019s official phone line or website. Have you noticed any transactions you don\u2019t recognize?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 216,
+      "polly_requests": [
+        "I\u2019m sorry\u2014that\u2019s stressful.",
+        "Please lock or freeze the card in your banking app if you can, then report it lost through your bank\u2019s official phone line or website. Have you noticed any transactions you don\u2019t recognize?"
+      ],
+      "streamed_audio_seconds": 5.55,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-12",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 2387.5,
+    "stt_ttfb_ms": 629.7,
+    "stt_final_ms": 606.7,
+    "llm_ttft_ms": 1816.0,
+    "llm_total_ms": 1875.5,
+    "tts_ttfb_ms": 118.4,
+    "tts_total_ms": 183.8,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2598.0,
+    "e2e_total_ms": 2663.4,
+    "input_tokens": 108,
+    "output_tokens": 252,
+    "estimated_cost_usd": 0.003525,
+    "transcript": "What is the daily limit for ATM withdrawals?",
+    "response_text": "Daily ATM withdrawal limits vary by bank and by account or card type. Which bank and card are you asking about?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 110,
+      "polly_requests": [
+        "Daily ATM withdrawal limits vary by bank and by account or card type.",
+        "Which bank and card are you asking about?"
+      ],
+      "streamed_audio_seconds": 4.89,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-13",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 4455.0,
+    "stt_ttfb_ms": 677.8,
+    "stt_final_ms": 672.4,
+    "llm_ttft_ms": 2131.8,
+    "llm_total_ms": 2210.5,
+    "tts_ttfb_ms": 187.2,
+    "tts_total_ms": 467.1,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 1658.0,
+    "e2e_total_ms": 1937.9,
+    "input_tokens": 118,
+    "output_tokens": 634,
+    "estimated_cost_usd": 0.006629,
+    "transcript": "I see a charge of $89 from a store I've never shopped at.",
+    "response_text": "I\u2019m sorry\u2014that could be an unauthorized charge. If you can, lock your card in your bank\u2019s app, and don\u2019t share your PIN or full card number here. Is the $89 charge still pending, or has it already posted?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 203,
+      "polly_requests": [
+        "I\u2019m sorry\u2014that could be an unauthorized charge.",
+        "If you can, lock your card in your bank\u2019s app, and don\u2019t share your PIN or full card number here. Is the $89 charge still pending, or has it already posted?"
+      ],
+      "streamed_audio_seconds": 6.96,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-14",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 5137.5,
+    "stt_ttfb_ms": 635.8,
+    "stt_final_ms": 669.6,
+    "llm_ttft_ms": 1968.6,
+    "llm_total_ms": 2003.3,
+    "tts_ttfb_ms": 106.1,
+    "tts_total_ms": 163.1,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 2772.8,
+    "e2e_total_ms": 2829.8,
+    "input_tokens": 122,
+    "output_tokens": 547,
+    "estimated_cost_usd": 0.005292,
+    "transcript": "I want to replace my credit card because the magnetic stripe stopped working, but the card itself isn't lost.",
+    "response_text": "I can help you request a replacement for a damaged card that\u2019s still in your possession. What are the last four digits of the card?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 130,
+      "polly_requests": [
+        "I can help you request a replacement for a damaged card that\u2019s still in your possession.",
+        "What are the last four digits of the card?"
+      ],
+      "streamed_audio_seconds": 7.64,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-15",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 7222.5,
+    "stt_ttfb_ms": 637.2,
+    "stt_final_ms": 683.9,
+    "llm_ttft_ms": 1360.5,
+    "llm_total_ms": 1518.3,
+    "tts_ttfb_ms": 147.8,
+    "tts_total_ms": 412.1,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": -1975.7,
+    "e2e_total_ms": -1711.5,
+    "input_tokens": 114,
+    "output_tokens": 389,
+    "estimated_cost_usd": 0.007206,
+    "transcript": "Someone called me pretending to be from the bank and asked for my PIN.",
+    "response_text": "That sounds like a scam, so don\u2019t share your PIN or any one-time codes. Hang up and contact your bank using the number on the back of your card or in its official app. If you already shared your PIN, call the bank immediately so it can help protect your account.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 261,
+      "polly_requests": [
+        "That sounds like a scam, so don\u2019t share your PIN or any one-time codes.",
+        "Hang up and contact your bank using the number on the back of your card or in its official app. If you already shared your PIN, call the bank immediately so it can help protect your account."
+      ],
+      "streamed_audio_seconds": 9.72,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-16",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 3950.0,
+    "stt_ttfb_ms": 738.0,
+    "stt_final_ms": 806.8,
+    "llm_ttft_ms": 2830.0,
+    "llm_total_ms": 2917.6,
+    "tts_ttfb_ms": 97.9,
+    "tts_total_ms": 255.7,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 3765.9,
+    "e2e_total_ms": 3923.7,
+    "input_tokens": 121,
+    "output_tokens": 869,
+    "estimated_cost_usd": 0.008444,
+    "transcript": "Can I set up a travel notice so my card isn't blocked while I'm overseas next month?",
+    "response_text": "Yes, most banks let you add a travel notice through their app, online account, or customer service using your destinations and travel dates. It can help reduce fraud-related declines, though it can\u2019t guarantee every transaction will be approved. Which bank issued your card?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 273,
+      "polly_requests": [
+        "Yes, most banks let you add a travel notice through their app, online account, or customer service using your destinations and travel dates.",
+        "It can help reduce fraud-related declines, though it can\u2019t guarantee every transaction will be approved. Which bank issued your card?"
+      ],
+      "streamed_audio_seconds": 6.45,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-17",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 7217.5,
+    "stt_ttfb_ms": 631.6,
+    "stt_final_ms": 603.9,
+    "llm_ttft_ms": 1890.7,
+    "llm_total_ms": 1930.1,
+    "tts_ttfb_ms": 171.7,
+    "tts_total_ms": 384.0,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": -122.4,
+    "e2e_total_ms": 89.9,
+    "input_tokens": 119,
+    "output_tokens": 512,
+    "estimated_cost_usd": 0.00744,
+    "transcript": "My card was declined twice at the grocery store this morning even though I have money in my account.",
+    "response_text": "I\u2019m sorry\u2014that\u2019s frustrating. Even with money available, a card can be declined because of a security block, a card issue, or a temporary merchant or network problem. Does your banking app show the card as active, or have you received any fraud alert?",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 250,
+      "polly_requests": [
+        "I\u2019m sorry\u2014that\u2019s frustrating.",
+        "Even with money available, a card can be declined because of a security block, a card issue, or a temporary merchant or network problem. Does your banking app show the card as active, or have you received any fraud alert?"
+      ],
+      "streamed_audio_seconds": 9.72,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-18",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 3050.0,
+    "stt_ttfb_ms": 630.2,
+    "stt_final_ms": 527.6,
+    "llm_ttft_ms": 3158.5,
+    "llm_total_ms": 3220.3,
+    "tts_ttfb_ms": 99.5,
+    "tts_total_ms": 189.5,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 3810.3,
+    "e2e_total_ms": 3900.3,
+    "input_tokens": 110,
+    "output_tokens": 576,
+    "estimated_cost_usd": 0.006083,
+    "transcript": "How long does a disputed transaction usually take to resolve?",
+    "response_text": "It depends on the bank and transaction type, but many disputes are resolved within roughly 30 to 90 days. Some banks issue a temporary credit while investigating, and complex cases can take longer.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 196,
+      "polly_requests": [
+        "It depends on the bank and transaction type, but many disputes are resolved within roughly 30 to 90 days.",
+        "Some banks issue a temporary credit while investigating, and complex cases can take longer."
+      ],
+      "streamed_audio_seconds": 5.55,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-19",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 6630.0,
+    "stt_ttfb_ms": 631.8,
+    "stt_final_ms": 623.5,
+    "llm_ttft_ms": 1551.3,
+    "llm_total_ms": 1623.8,
+    "tts_ttfb_ms": 169.0,
+    "tts_total_ms": 241.5,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": -1044.6,
+    "e2e_total_ms": -972.2,
+    "input_tokens": 114,
+    "output_tokens": 394,
+    "estimated_cost_usd": 0.005796,
+    "transcript": "I froze my card yesterday, but I just found it in my jacket.",
+    "response_text": "If you\u2019d like to use it again, check your banking app\u2019s card controls for an option to turn off the freeze. If you don\u2019t see one, call the number on the back of the card for help.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 178,
+      "polly_requests": [
+        "If you\u2019d like to use it again, check your banking app\u2019s card controls for an option to turn off the freeze.",
+        "If you don\u2019t see one, call the number on the back of the card for help."
+      ],
+      "streamed_audio_seconds": 9.13,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-20",
+    "pipeline": "A_cascaded",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 4437.5,
+    "stt_ttfb_ms": 634.6,
+    "stt_final_ms": 755.0,
+    "llm_ttft_ms": 2390.4,
+    "llm_total_ms": 2469.7,
+    "tts_ttfb_ms": 101.8,
+    "tts_total_ms": 287.9,
+    "sonic_asr_final_ms": null,
+    "sonic_first_text_ms": null,
+    "e2e_first_audio_ms": 3269.9,
+    "e2e_total_ms": 3456.0,
+    "input_tokens": 122,
+    "output_tokens": 737,
+    "estimated_cost_usd": 0.007787,
+    "transcript": "I'd like to know if there are any fees for using my debit card at an ATM outside your network.",
+    "response_text": "I don\u2019t have access to your specific fee schedule, so I can\u2019t confirm the exact charge. Out-of-network ATMs often involve a bank fee plus a separate ATM-owner surcharge; check the ATM screen before confirming and your account\u2019s fee disclosure for details.",
+    "error": "",
+    "extra": {
+      "polly_engine": "neural",
+      "polly_characters": 254,
+      "polly_requests": [
+        "I don\u2019t have access to your specific fee schedule, so I can\u2019t confirm the exact charge.",
+        "Out-of-network ATMs often involve a bank fee plus a separate ATM-owner surcharge; check the ATM screen before confirming and your account\u2019s fee disclosure for details."
+      ],
+      "streamed_audio_seconds": 6.94,
+      "ergo_stop_reason": "end_turn",
+      "ergo_max_tokens": 4096
+    }
+  },
+  {
+    "call_id": "call-01",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 3162.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 744.1,
+    "sonic_first_text_ms": 954.0,
+    "e2e_first_audio_ms": 1062.2,
+    "e2e_total_ms": 1601.4,
+    "input_tokens": 1138,
+    "output_tokens": 118,
+    "estimated_cost_usd": 0.00207,
+    "transcript": "hi, i'd like to book an appointment with dr. patel next week.",
+    "response_text": "I can help you with that. What is your full name and date of birth?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 243,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 78,
+          "textTokens": 40
+        },
+        "totalInputTokens": 1138,
+        "totalOutputTokens": 118
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-02",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 2300.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 591.5,
+    "sonic_first_text_ms": 786.9,
+    "e2e_first_audio_ms": 950.5,
+    "e2e_total_ms": 1599.8,
+    "input_tokens": 1116,
+    "output_tokens": 135,
+    "estimated_cost_usd": 0.002264,
+    "transcript": "can you tell me if the clinic is open on saturday?",
+    "response_text": "The clinic is closed on Saturdays. We are open Monday through Friday.",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 221,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 101,
+          "textTokens": 34
+        },
+        "totalInputTokens": 1116,
+        "totalOutputTokens": 135
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-03",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 4512.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 704.3,
+    "sonic_first_text_ms": 966.7,
+    "e2e_first_audio_ms": 1083.0,
+    "e2e_total_ms": 1749.7,
+    "input_tokens": 1177,
+    "output_tokens": 161,
+    "estimated_cost_usd": 0.002594,
+    "transcript": "i need to reschedule my follow up appointment from tuesday morning to sometime thursday afternoon",
+    "response_text": "I can help you with that. Could you please tell me your full name and date of birth?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 279,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 110,
+          "textTokens": 51
+        },
+        "totalInputTokens": 1177,
+        "totalOutputTokens": 161
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-04",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 4212.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 207.1,
+    "sonic_first_text_ms": 885.1,
+    "e2e_first_audio_ms": 997.1,
+    "e2e_total_ms": 1608.2,
+    "input_tokens": 1171,
+    "output_tokens": 141,
+    "estimated_cost_usd": 0.0024,
+    "transcript": "i'm calling to check whether my prescription for metformin is ready for pickup at the pharmacy",
+    "response_text": "I can check that for you. Could you please tell me your full name and date of birth?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 273,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 97,
+          "textTokens": 44
+        },
+        "totalInputTokens": 1171,
+        "totalOutputTokens": 141
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-05",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 6212.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 392.6,
+    "sonic_first_text_ms": 719.0,
+    "e2e_first_audio_ms": 831.2,
+    "e2e_total_ms": 1929.5,
+    "input_tokens": 1218,
+    "output_tokens": 247,
+    "estimated_cost_usd": 0.003528,
+    "transcript": "my daughter has had a fever since last night and i want to know if i should bring her in today or wait for her pediatrician tomorrow morning",
+    "response_text": "I am sorry to hear your daughter is not feeling well. Please tell me her current temperature and if she has any other symptoms.",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 317,
+          "textTokens": 901
+        },
+        "output": {
+          "speechTokens": 173,
+          "textTokens": 74
+        },
+        "totalInputTokens": 1218,
+        "totalOutputTokens": 247
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-06",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 3900.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 542.0,
+    "sonic_first_text_ms": 878.4,
+    "e2e_first_audio_ms": 987.3,
+    "e2e_total_ms": 2008.3,
+    "input_tokens": 1161,
+    "output_tokens": 203,
+    "estimated_cost_usd": 0.003031,
+    "transcript": "could you remind me what documents i need to bring for my first visit as a new patient?",
+    "response_text": "Please bring a valid photo identification and your current insurance card. Do you have any medications you are currently taking?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 263,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 150,
+          "textTokens": 53
+        },
+        "totalInputTokens": 1161,
+        "totalOutputTokens": 203
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-07",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 5562.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 729.4,
+    "sonic_first_text_ms": 1028.0,
+    "e2e_first_audio_ms": 1138.0,
+    "e2e_total_ms": 2107.5,
+    "input_tokens": 1204,
+    "output_tokens": 206,
+    "estimated_cost_usd": 0.003205,
+    "transcript": "i moved last month and i need to update my address and insurance information before my appointment on the fifteenth",
+    "response_text": "I can certainly help you update your information. Could you please provide your full name and date of birth to access your account?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 306,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 154,
+          "textTokens": 52
+        },
+        "totalInputTokens": 1204,
+        "totalOutputTokens": 206
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-08",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "short",
+    "input_audio_ms": 2962.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 725.5,
+    "sonic_first_text_ms": 1005.7,
+    "e2e_first_audio_ms": 1115.4,
+    "e2e_total_ms": 2311.5,
+    "input_tokens": 1134,
+    "output_tokens": 228,
+    "estimated_cost_usd": 0.003295,
+    "transcript": "how do i request a refill for my blood pressure medication",
+    "response_text": "You can request a refill through our patient portal or by calling your pharmacy. Could you please provide your full name and date of birth?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 239,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 179,
+          "textTokens": 49
+        },
+        "totalInputTokens": 1134,
+        "totalOutputTokens": 228
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-09",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "complex",
+    "input_audio_ms": 6992.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 509.9,
+    "sonic_first_text_ms": 724.1,
+    "e2e_first_audio_ms": 835.6,
+    "e2e_total_ms": 1588.9,
+    "input_tokens": 1240,
+    "output_tokens": 216,
+    "estimated_cost_usd": 0.003013,
+    "transcript": "i got a bill for my lab work last week but i thought my insurance covered it can you explain the charges and tell me who i should talk to",
+    "response_text": "I can help you look into those charges. Could you please provide your full name and date of birth?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 337,
+          "textTokens": 903
+        },
+        "output": {
+          "speechTokens": 120,
+          "textTokens": 96
+        },
+        "totalInputTokens": 1240,
+        "totalOutputTokens": 216
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 3
+    }
+  },
+  {
+    "call_id": "call-10",
+    "pipeline": "B_nova_sonic",
+    "domain": "healthcare",
+    "complexity": "medium",
+    "input_audio_ms": 5080.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 563.6,
+    "sonic_first_text_ms": 824.1,
+    "e2e_first_audio_ms": 933.5,
+    "e2e_total_ms": 1615.0,
+    "input_tokens": 1191,
+    "output_tokens": 161,
+    "estimated_cost_usd": 0.002663,
+    "transcript": "i'm running late for my ten thirty appointment is it still okay if i arrive fifteen minutes later",
+    "response_text": "That should be fine. Could you please tell me your full name so I can update your appointment?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 293,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 113,
+          "textTokens": 48
+        },
+        "totalInputTokens": 1191,
+        "totalOutputTokens": 161
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-11",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 3055.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 655.0,
+    "sonic_first_text_ms": 854.7,
+    "e2e_first_audio_ms": 965.3,
+    "e2e_total_ms": 1497.2,
+    "input_tokens": 1136,
+    "output_tokens": 117,
+    "estimated_cost_usd": 0.002108,
+    "transcript": "i lost my debit card. can you freeze it right now?",
+    "response_text": "I can certainly help you with that. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 241,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 83,
+          "textTokens": 34
+        },
+        "totalInputTokens": 1136,
+        "totalOutputTokens": 117
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-12",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 2387.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 747.0,
+    "sonic_first_text_ms": 983.9,
+    "e2e_first_audio_ms": 1092.2,
+    "e2e_total_ms": 1893.7,
+    "input_tokens": 1122,
+    "output_tokens": 161,
+    "estimated_cost_usd": 0.002529,
+    "transcript": "what is the daily limit for atm withdrawals?",
+    "response_text": "The daily limit depends on the type of account you have. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 227,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 120,
+          "textTokens": 41
+        },
+        "totalInputTokens": 1122,
+        "totalOutputTokens": 161
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-13",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 4455.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 658.5,
+    "sonic_first_text_ms": 876.2,
+    "e2e_first_audio_ms": 1010.2,
+    "e2e_total_ms": 1781.9,
+    "input_tokens": 1176,
+    "output_tokens": 160,
+    "estimated_cost_usd": 0.002551,
+    "transcript": "i see a charge of eighty nine dollars from a store i've never shopped at how do i dispute it",
+    "response_text": "I can help you start a dispute for that charge. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 278,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 106,
+          "textTokens": 54
+        },
+        "totalInputTokens": 1176,
+        "totalOutputTokens": 160
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-14",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 5137.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 559.9,
+    "sonic_first_text_ms": 772.0,
+    "e2e_first_audio_ms": 882.3,
+    "e2e_total_ms": 1564.0,
+    "input_tokens": 1191,
+    "output_tokens": 159,
+    "estimated_cost_usd": 0.002639,
+    "transcript": "i want to replace my credit card because the magnetic stripe stopped working. but the card itself isn't lost.",
+    "response_text": "I can certainly help you order a replacement card. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 293,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 111,
+          "textTokens": 48
+        },
+        "totalInputTokens": 1191,
+        "totalOutputTokens": 159
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  },
+  {
+    "call_id": "call-15",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 7222.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 422.3,
+    "sonic_first_text_ms": 688.8,
+    "e2e_first_audio_ms": 798.5,
+    "e2e_total_ms": 1799.4,
+    "input_tokens": 1248,
+    "output_tokens": 293,
+    "estimated_cost_usd": 0.003541,
+    "transcript": "someone called me pretending to be from the bank and asked for my pin i didn't give it but i'm worried what should i do to protect my accounts",
+    "response_text": "I am glad you did not share your pin. To help you secure your accounts, could you please provide your full name and account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 340,
+          "textTokens": 908
+        },
+        "output": {
+          "speechTokens": 153,
+          "textTokens": 140
+        },
+        "totalInputTokens": 1248,
+        "totalOutputTokens": 293
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 4
+    }
+  },
+  {
+    "call_id": "call-16",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 3950.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 554.7,
+    "sonic_first_text_ms": 874.8,
+    "e2e_first_audio_ms": 985.2,
+    "e2e_total_ms": 1822.1,
+    "input_tokens": 1161,
+    "output_tokens": 182,
+    "estimated_cost_usd": 0.002761,
+    "transcript": "can i set up a travel notice so my card isn't blocked while i'm overseas next month?",
+    "response_text": "Yes, you can set up a travel notice for your account. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 263,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 127,
+          "textTokens": 55
+        },
+        "totalInputTokens": 1161,
+        "totalOutputTokens": 182
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-17",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 7217.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 624.8,
+    "sonic_first_text_ms": 812.5,
+    "e2e_first_audio_ms": 924.1,
+    "e2e_total_ms": 1504.5,
+    "input_tokens": 1247,
+    "output_tokens": 183,
+    "estimated_cost_usd": 0.002703,
+    "transcript": "my card was declined twice at the grocery store this morning even though i have money in my account. can you check if there's a hold or a fraud block on it?",
+    "response_text": "I can certainly look into that for you. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 344,
+          "textTokens": 903
+        },
+        "output": {
+          "speechTokens": 94,
+          "textTokens": 89
+        },
+        "totalInputTokens": 1247,
+        "totalOutputTokens": 183
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 3
+    }
+  },
+  {
+    "call_id": "call-18",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "short",
+    "input_audio_ms": 3050.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 648.0,
+    "sonic_first_text_ms": 892.0,
+    "e2e_first_audio_ms": 1000.6,
+    "e2e_total_ms": 2156.7,
+    "input_tokens": 1136,
+    "output_tokens": 227,
+    "estimated_cost_usd": 0.003298,
+    "transcript": "how long does a disputed transaction usually take to resolve?",
+    "response_text": "Dispute resolution times can vary depending on the type of transaction. May I have your account number to look into your specific case?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 241,
+          "textTokens": 895
+        },
+        "output": {
+          "speechTokens": 179,
+          "textTokens": 48
+        },
+        "totalInputTokens": 1136,
+        "totalOutputTokens": 227
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 1
+    }
+  },
+  {
+    "call_id": "call-19",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "complex",
+    "input_audio_ms": 6630.0,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 586.3,
+    "sonic_first_text_ms": -2740.9,
+    "e2e_first_audio_ms": 953.0,
+    "e2e_total_ms": 2006.4,
+    "input_tokens": 1234,
+    "output_tokens": 364,
+    "estimated_cost_usd": 0.004581,
+    "transcript": "i froze my card yesterday but i just found it in my jacket can i unfreeze it myself or do i need to order a new one",
+    "response_text": "I can help you unfreeze that card. Could you please provide your account number? You can unfreeze your card yourself through our mobile app. Could you please provide your account number so I can check the status of your card?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 329,
+          "textTokens": 905
+        },
+        "output": {
+          "speechTokens": 248,
+          "textTokens": 116
+        },
+        "totalInputTokens": 1234,
+        "totalOutputTokens": 364
+      },
+      "interrupted_replies": 1,
+      "user_transcript_segments": 3
+    }
+  },
+  {
+    "call_id": "call-20",
+    "pipeline": "B_nova_sonic",
+    "domain": "banking",
+    "complexity": "medium",
+    "input_audio_ms": 4437.5,
+    "stt_ttfb_ms": null,
+    "stt_final_ms": null,
+    "llm_ttft_ms": null,
+    "llm_total_ms": null,
+    "tts_ttfb_ms": null,
+    "tts_total_ms": null,
+    "sonic_asr_final_ms": 611.6,
+    "sonic_first_text_ms": 818.9,
+    "e2e_first_audio_ms": 931.3,
+    "e2e_total_ms": 1596.2,
+    "input_tokens": 1174,
+    "output_tokens": 158,
+    "estimated_cost_usd": 0.002539,
+    "transcript": "i'd like to know if there are any fees for using my debit card at an a.t.m. outside your network.",
+    "response_text": "I can certainly check those details for you. Could you please provide your account number?",
+    "error": "",
+    "extra": {
+      "model_id": "amazon.nova-2-5-sonic",
+      "endpointing": "HIGH",
+      "usage_total": {
+        "input": {
+          "speechTokens": 276,
+          "textTokens": 898
+        },
+        "output": {
+          "speechTokens": 106,
+          "textTokens": 52
+        },
+        "totalInputTokens": 1174,
+        "totalOutputTokens": 158
+      },
+      "interrupted_replies": 0,
+      "user_transcript_segments": 2
+    }
+  }
+]

@@ -22,7 +22,7 @@ results/*.wav
 results/*.mp3
 results/*.pcm
 
-# Benchmark outputs are kept out of git until the live run is reviewed
+# Benchmark outputs from the live run (CSV, JSON, Markdown table, chart) are committed; reply audio stays local
 results/*.csv
 results/*.json
 results/*.md

@@ -1,0 +1,171 @@
+{
+  "generated_at_utc": "2026-12-23T09:12:58.408648+00:00",
+  "region": "us-east-1",
+  "ergo_model_id": "us.amazon.ergo-1.0",
+  "nova_sonic_model_id": "amazon.nova-2-5-sonic",
+  "polly_engine": "neural",
+  "nova_endpointing": "HIGH",
+  "failures": [],
+  "summary": {
+    "A_cascaded": {
+      "stt_ttfb_ms": {
+        "n": 20,
+        "mean": 662.93,
+        "p50": 654.1,
+        "p95": 738.23
+      },
+      "stt_final_ms": {
+        "n": 20,
+        "mean": 672.54,
+        "p50": 672.05,
+        "p95": 764.62
+      },
+      "llm_ttft_ms": {
+        "n": 20,
+        "mean": 2131.65,
+        "p50": 1958.05,
+        "p95": 3197.04
+      },
+      "llm_total_ms": {
+        "n": 20,
+        "mean": 2201.55,
+        "p50": 1996.3,
+        "p95": 3262.38
+      },
+      "tts_ttfb_ms": {
+        "n": 20,
+        "mean": 124.25,
+        "p50": 109.6,
+        "p95": 185.2
+      },
+      "tts_total_ms": {
+        "n": 20,
+        "mean": 283.12,
+        "p50": 248.6,
+        "p95": 469.94
+      },
+      "sonic_asr_final_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sonic_first_text_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "e2e_first_audio_ms": {
+        "n": 20,
+        "mean": 2117.29,
+        "p50": 2625.3,
+        "p95": 3856.26
+      },
+      "e2e_total_ms": {
+        "n": 20,
+        "mean": 2276.17,
+        "p50": 2701.85,
+        "p95": 3984.98
+      },
+      "estimated_cost_usd": {
+        "n": 20,
+        "mean": 0.006471,
+        "p50": 0.006356,
+        "p95": 0.00872
+      },
+      "input_tokens": {
+        "n": 20,
+        "mean": 116.95,
+        "p50": 118.0,
+        "p95": 127.1
+      },
+      "output_tokens": {
+        "n": 20,
+        "mean": 580.45,
+        "p50": 549.5,
+        "p95": 982.8
+      }
+    },
+    "B_nova_sonic": {
+      "stt_ttfb_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "stt_final_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "llm_ttft_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "llm_total_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "tts_ttfb_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "tts_total_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sonic_asr_final_ms": {
+        "n": 20,
+        "mean": 588.9,
+        "p50": 601.55,
+        "p95": 744.25
+      },
+      "sonic_first_text_ms": {
+        "n": 20,
+        "mean": 680.25,
+        "p50": 864.75,
+        "p95": 1006.82
+      },
+      "e2e_first_audio_ms": {
+        "n": 20,
+        "mean": 973.83,
+        "p50": 975.25,
+        "p95": 1116.53
+      },
+      "e2e_total_ms": {
+        "n": 20,
+        "mean": 1787.1,
+        "p50": 1765.8,
+        "p95": 2164.44
+      },
+      "estimated_cost_usd": {
+        "n": 20,
+        "mean": 0.002866,
+        "p50": 0.002683,
+        "p95": 0.003593
+      },
+      "input_tokens": {
+        "n": 20,
+        "mean": 1178.75,
+        "p50": 1175.0,
+        "p95": 1247.05
+      },
+      "output_tokens": {
+        "n": 20,
+        "mean": 191.0,
+        "p50": 171.5,
+        "p95": 296.55
+      }
+    }
+  }
+}

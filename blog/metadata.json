@@ -4,5 +4,5 @@
   "author": "Ajay Uppu",
   "tags": ["aws", "amazon-bedrock", "generative-ai", "voice-ai", "latency"],
   "hero_image": "images/reinvent-elevenlabs-slide.jpg",
-  "status": "draft - benchmark numbers pending live us-east-1 run"
+  "status": "draft - live 20-call us-east-1 results included; console screenshots pending"
 }

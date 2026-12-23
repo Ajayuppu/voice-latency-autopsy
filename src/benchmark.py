@@ -17,13 +17,25 @@ from datetime import datetime, timezone
 import boto3
 
 from src import audio_utils
-from src.config import SETTINGS
+from src.config import SETTINGS, ensure_sdk_credentials, refresh_sdk_credentials
 from src.generate_audio import load_prompts
 from src.metrics import PIPELINE_A, PIPELINE_B, CallMetrics, markdown_table, summarize, write_records
 from src.pipeline_a_cascaded import run_call as run_pipeline_a
 
 
+UPLOAD_ERRORS: list[str] = []
+
+
 def upload_file(s3, path, key: str) -> None:
+    """Upload with SSE-KMS. A failed upload is recorded, not fatal, so measured results are kept."""
+    try:
+        _upload_file(s3, path, key)
+    except Exception as exc:
+        UPLOAD_ERRORS.append(f"{key}: {type(exc).__name__}: {exc}")
+        print(f"  WARNING: upload of {key} failed: {exc}", file=sys.stderr)
+
+
+def _upload_file(s3, path, key: str) -> None:
     extra = {"ServerSideEncryption": "aws:kms"}
     if SETTINGS.kms_key_arn:
         extra["SSEKMSKeyId"] = SETTINGS.kms_key_arn
@@ -41,19 +53,20 @@ def save_reply(call_id: str, pipeline: str, pcm: bytes, sample_rate: int):
 async def run(pipeline: str, limit: int | None, upload: bool) -> list[CallMetrics]:
     calls = load_prompts()[:limit] if limit else load_prompts()
     session = boto3.Session(region_name=SETTINGS.region)
-    s3 = session.client("s3")
     records: list[CallMetrics] = []
 
     if pipeline in ("a", "both"):
         print("\n=== Pipeline A: Transcribe Streaming -> Amazon Ergo -> Amazon Polly ===")
         for call in calls:
             wav = SETTINGS.audio_dir / f"{call['id']}.wav"
+            refresh_sdk_credentials()
             metrics, reply = await run_pipeline_a(call, wav, session)
             records.append(metrics)
             reply_path = save_reply(call["id"], PIPELINE_A, reply, SETTINGS.input_sample_rate)
             print(_line(metrics))
             if upload and SETTINGS.bucket and reply_path:
-                upload_file(s3, reply_path, f"{SETTINGS.s3_prefix}/replies/{reply_path.name}")
+                refresh_sdk_credentials()
+                upload_file(session.client("s3"), reply_path, f"{SETTINGS.s3_prefix}/replies/{reply_path.name}")
 
     if pipeline in ("b", "both"):
         from src.pipeline_b_nova_sonic import run_call as run_pipeline_b
@@ -61,12 +74,14 @@ async def run(pipeline: str, limit: int | None, upload: bool) -> list[CallMetric
         print(f"\n=== Pipeline B: Amazon Nova 2.5 Sonic ({SETTINGS.nova_sonic_model_id}) ===")
         for call in calls:
             wav = SETTINGS.audio_dir / f"{call['id']}.wav"
+            refresh_sdk_credentials()
             metrics, reply, rate = await run_pipeline_b(call, wav)
             records.append(metrics)
             reply_path = save_reply(call["id"], PIPELINE_B, reply, rate)
             print(_line(metrics))
             if upload and SETTINGS.bucket and reply_path:
-                upload_file(s3, reply_path, f"{SETTINGS.s3_prefix}/replies/{reply_path.name}")
+                refresh_sdk_credentials()
+                upload_file(session.client("s3"), reply_path, f"{SETTINGS.s3_prefix}/replies/{reply_path.name}")
     return records
 
 
@@ -86,6 +101,8 @@ def main() -> int:
     parser.add_argument("--no-upload", action="store_true")
     args = parser.parse_args()
 
+    source = ensure_sdk_credentials()
+    print(f"Using AWS credentials from: {source}")
     missing = [c["id"] for c in load_prompts() if not (SETTINGS.audio_dir / f"{c['id']}.wav").exists()]
     if missing:
         print(f"Missing caller audio for {missing}. Run: python -m src.generate_audio", file=sys.stderr)
@@ -119,10 +136,16 @@ def main() -> int:
     print(f"Saved {csv_path}, {json_path}, {summary_path}")
 
     if not args.no_upload and SETTINGS.bucket:
+        refresh_sdk_credentials()
         s3 = boto3.Session(region_name=SETTINGS.region).client("s3")
         for path in (csv_path, json_path, summary_path, SETTINGS.results_dir / "benchmark_table.md"):
             upload_file(s3, path, f"{SETTINGS.s3_prefix}/results/{path.name}")
         print(f"Uploaded results to s3://{SETTINGS.bucket}/{SETTINGS.s3_prefix}/results/")
+    if UPLOAD_ERRORS:
+        print(f"{len(UPLOAD_ERRORS)} upload(s) to S3 failed:", file=sys.stderr)
+        for item in UPLOAD_ERRORS:
+            print(f"  {item}", file=sys.stderr)
+        return 1
     failures = sum(1 for r in records if r.error)
     if failures:
         print(f"{failures} call(s) failed. See the failures list in {summary_path}.", file=sys.stderr)

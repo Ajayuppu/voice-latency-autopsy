@@ -31,18 +31,33 @@ from aws_sdk_bedrock_runtime.models import (
 from smithy_http.aio.crt import AWSCRTHTTPClient
 
 from src import audio_utils
-from src.config import PRICES, SETTINGS, SYSTEM_PROMPT
+from src.config import PRICES, SETTINGS, SYSTEM_PROMPT, frozen_credentials, refresh_sdk_credentials
 from src.metrics import PIPELINE_B, CallMetrics
 
 _client: Optional[AsyncBedrockRuntimeClient] = None
+_client_key: Optional[tuple] = None
 
 
 async def get_client() -> AsyncBedrockRuntimeClient:
-    global _client
-    if _client is None:
+    global _client, _client_key
+    refresh_sdk_credentials()
+    frozen = frozen_credentials()
+    if _client is None or (frozen is not None and (frozen.access_key, frozen.token) != _client_key):
+        _client_key = (frozen.access_key, frozen.token) if frozen is not None else None
+        kwargs = {}
+        if frozen is not None:
+            # Pass boto3-resolved credentials explicitly: the SDK default chain cannot
+            # read `aws login` sessions.
+            kwargs = {
+                "aws_access_key_id": frozen.access_key,
+                "aws_secret_access_key": frozen.secret_key,
+            }
+            if frozen.token:
+                kwargs["aws_session_token"] = frozen.token
         config = await AsyncBedrockRuntimeConfig.resolve(
             region=SETTINGS.region,
             transport=AWSCRTHTTPClient(),  # HTTP/2 is required for bidirectional streaming
+            **kwargs,
         )
         _client = AsyncBedrockRuntimeClient(config=config)
     return _client
@@ -64,7 +79,8 @@ class NovaSonicTurn:
         self.marks: dict = {}
         self.audio_out = bytearray()
         self.user_text: list[str] = []
-        self.assistant_text: list[str] = []
+        self.assistant_segments: list = []  # [contentId, text, time, interrupted]
+        self.interruptions = 0
         self.usage_total: dict = {}
         self.roles: dict[str, str] = {}
         self.stages: dict[str, str] = {}
@@ -237,11 +253,12 @@ class NovaSonicTurn:
             cid = to.get("contentId", "")
             role = to.get("role") or self.roles.get(cid, "")
             if role == "USER":
+                # Nova 2.5 Sonic can emit the caller transcript in several segments, some
+                # while the caller is still talking, so keep the time of the last segment.
                 self.user_text.append(to.get("content", ""))
-                self.marks.setdefault("asr_final", now)
+                self.marks["asr_final"] = now
             elif role == "ASSISTANT" and self.stages.get(cid, "SPECULATIVE") == "SPECULATIVE":
-                self.assistant_text.append(to.get("content", ""))
-                self.marks.setdefault("assistant_text", now)
+                self.assistant_segments.append([cid, to.get("content", ""), now, False])
         elif "audioOutput" in event:
             audio = base64.b64decode(event["audioOutput"]["content"])
             if audio:
@@ -253,6 +270,21 @@ class NovaSonicTurn:
             usage = event["usageEvent"]
             self.usage_total.setdefault("totalInputTokens", usage.get("totalInputTokens"))
             self.usage_total.setdefault("totalOutputTokens", usage.get("totalOutputTokens"))
+        elif "contentEnd" in event:
+            ce = event["contentEnd"]
+            if ce.get("stopReason") == "INTERRUPTED":
+                # The caller kept talking (a pause inside the utterance), so Nova Sonic
+                # cancelled the reply it had started. Drop that reply's text.
+                for seg in self.assistant_segments:
+                    if seg[0] == ce.get("contentId", ""):
+                        seg[3] = True
+                self.interruptions += 1
+            if ce.get("type") == "AUDIO" and ce.get("stopReason") == "END_TURN" and "first_audio" in self.marks:
+                # Nova 2.5 Sonic keeps the session open for the next turn, so it does not
+                # send completionEnd until the session is closed. The assistant audio
+                # contentEnd with stopReason END_TURN marks the end of the reply.
+                self.marks["turn_end"] = now
+                self.done.set()
         elif "completionEnd" in event:
             self.marks["completion_end"] = now
             self.done.set()
@@ -302,7 +334,12 @@ async def run_call(call: dict, wav_path) -> tuple[CallMetrics, bytes, int]:
         try:
             await turn.end()
         finally:
-            receiver.cancel()
+            # Give the receiver a moment to drain and exit on its own, so the HTTP/2
+            # stream is not cancelled mid-read (which prints CRT cleanup errors).
+            try:
+                await asyncio.wait_for(asyncio.shield(receiver), timeout=5)
+            except Exception:
+                receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)
 
         if turn.error:
@@ -312,9 +349,10 @@ async def run_call(call: dict, wav_path) -> tuple[CallMetrics, bytes, int]:
 
         t0 = turn.marks.get("speech_end")
         metrics.transcript = " ".join(t.strip() for t in turn.user_text).strip()
-        metrics.response_text = " ".join(t.strip() for t in turn.assistant_text).strip()
+        kept = [seg for seg in turn.assistant_segments if not seg[3]]
+        metrics.response_text = " ".join(seg[1].strip() for seg in kept).strip()
         metrics.sonic_asr_final_ms = _ms(turn.marks.get("asr_final"), t0)
-        metrics.sonic_first_text_ms = _ms(turn.marks.get("assistant_text"), t0)
+        metrics.sonic_first_text_ms = _ms(kept[0][2] if kept else None, t0)
         metrics.e2e_first_audio_ms = _ms(turn.marks.get("first_audio"), t0)
         metrics.e2e_total_ms = _ms(turn.marks.get("last_audio"), t0)
         metrics.input_tokens, metrics.output_tokens, metrics.estimated_cost_usd = _usage_cost(turn.usage_total)
@@ -322,6 +360,8 @@ async def run_call(call: dict, wav_path) -> tuple[CallMetrics, bytes, int]:
             "model_id": SETTINGS.nova_sonic_model_id,
             "endpointing": SETTINGS.nova_endpointing,
             "usage_total": turn.usage_total,
+            "interrupted_replies": turn.interruptions,
+            "user_transcript_segments": len(turn.user_text),
         }
     except Exception as exc:
         metrics.error = f"{type(exc).__name__}: {exc}"

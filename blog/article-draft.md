@@ -22,7 +22,7 @@ By the end of this guide, you'll have:
 7. An estimated cost per call for each pipeline, calculated from the usage each service reports.
 8. A cleanup script that removes every resource in the right order.
 
-**A note on the numbers:** this article was written before the live benchmark run. Every latency and cost figure that comes from the 20-call benchmark is marked `[PENDING LIVE RUN]` and will be replaced with the real results from my `us-east-1` run, along with my own console screenshots. The AWS list prices in the cost estimate come from the AWS Price List.
+**A note on the numbers:** every latency and cost figure in this article comes from my own live 20-call benchmark run in `us-east-1` on December 23, 2026, with 20 successful calls on each pipeline. The AWS list prices in the cost estimate come from the AWS Price List.
 
 ![Architecture diagram: a benchmark harness streams 20 caller WAV files in real time to Pipeline A (Amazon Transcribe Streaming, Amazon Ergo, Amazon Polly) and Pipeline B (Amazon Nova 2.5 Sonic) inside one AWS account, stores encrypted results in an Amazon S3 bucket protected by AWS KMS, and optionally uses a private VPC with AWS PrivateLink endpoints](../docs/architecture.png)
 *Architecture diagram: the benchmark harness streams the same 20 caller recordings to both pipelines in your AWS account and records millisecond timings; results are stored in a KMS-encrypted S3 bucket, with optional PrivateLink endpoints.*
@@ -252,7 +252,7 @@ response = polly.synthesize_speech(
 )
 ```
 
-Expected result: one line per call with its duration and the detected end of speech, for example `call-11: [PENDING LIVE RUN] ms, speech ends at [PENDING LIVE RUN] ms`, and the files `audio/call-01.wav` to `audio/call-20.wav`.
+Expected result: one line per call with its duration and the detected end of speech, for example `call-11: 3055.0 ms, speech ends at 2950 ms`, and the files `audio/call-01.wav` to `audio/call-20.wav`.
 
 [SCREENSHOT: Terminal output of python -m src.generate_audio listing the 20 generated WAV files with durations]
 *Figure: Generating the 20 caller recordings once with Amazon Polly.*
@@ -304,18 +304,39 @@ response = polly.synthesize_speech(
 )
 ```
 
-#### 4b. Smoke test with two calls
+#### 4b. Gotcha: `aws login` credentials and the AWS CRT clients
+
+I signed in to the AWS CLI with `aws login`, and `aws sts get-caller-identity` worked fine. My first Pipeline A run still failed, because `amazon-transcribe` signs requests with the AWS Common Runtime (CRT) credential chain, and that chain cannot read an `aws login` session. Pipeline B hit the same wall, because `aws-sdk-bedrock-runtime` also uses the CRT.
+
+The fix is in `src/config.py`. Before any call, `ensure_sdk_credentials()` asks boto3, which can read the `aws login` session, for the credentials it resolved, and copies them into `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` for the CRT clients. Pipeline B also passes the same credentials explicitly when it builds the SDK client. Because `aws login` sessions are short-lived, `refresh_sdk_credentials()` renews them before every call, so a long 20-call run doesn't expire halfway through. Nothing is printed or written to disk.
+
+```python
+creds = boto3.Session().get_credentials()  # boto3 can read an aws login session
+frozen = creds.get_frozen_credentials()    # refreshes the session if it is about to expire
+os.environ["AWS_ACCESS_KEY_ID"] = frozen.access_key
+os.environ["AWS_SECRET_ACCESS_KEY"] = frozen.secret_key
+if frozen.token:
+    os.environ["AWS_SESSION_TOKEN"] = frozen.token
+```
+
+#### 4c. Gotcha: Amazon Ergo spends tokens on reasoning
+
+My first Ergo calls came back with little or no answer text. Amazon Ergo is a reasoning model, and it spends output tokens on reasoning before it writes the spoken reply. With `maxTokens` set to 200, that budget could be used up before the reply was finished. I raised `maxTokens` to 1024 first, and the benchmark now defaults to 4096 (`MAX_TOKENS`), which leaves plenty of room. In the 20-call run, every Ergo reply ended with `stopReason=end_turn`, and the largest output was 1,511 tokens, well above the 200 I started with.
+
+This also shows up in the cost. Ergo reported 580 output tokens per call on average, while its spoken replies averaged about 200 characters, far more than the spoken reply itself needs, which fits a model that reasons before it answers.
+
+#### 4d. Smoke test with two calls
 
 ```bash
 python -m src.benchmark --pipeline a --limit 2 --no-upload
 ```
 
-Expected result: two lines such as `call-01 [A_cascaded] first audio [PENDING LIVE RUN] ms`, and the transcript and reply saved in `results/benchmark_results.json`.
+Expected result: two lines such as `call-01 [A_cascaded] first audio 2439.2 ms, total 2552.2 ms, est. cost USD 0.003748`, and the transcript and reply saved in `results/benchmark_results.json`.
 
 [SCREENSHOT: Terminal output of the Pipeline A smoke test with two calls, showing first-audio and total latency for each call]
 *Figure: Smoke testing Pipeline A on two calls before the full run.*
 
-#### 4c. Check the Transcribe transcripts
+#### 4e. Check the Transcribe transcripts
 
 ```bash
 python3 -c "import json; [print(r['call_id'], '|', r['transcript'], '=>', r['response_text']) for r in json.load(open('results/benchmark_results.json')) if r['pipeline']=='A_cascaded']"
@@ -340,6 +361,22 @@ The client sends events in this order:
 
 The model responds with `completionStart`, the caller's transcript (role `USER`), the assistant text, `audioOutput` chunks, `usageEvent` token counts and `completionEnd`.
 
+#### 5b. Gotcha: knowing when Nova 2.5 Sonic has finished its turn
+
+My first Pipeline B runs hung after the reply. I was waiting for `completionEnd`, but Nova 2.5 Sonic keeps the session open for the next caller turn, so it doesn't send `completionEnd` until the client closes the session. What it does send at the end of the reply is a `contentEnd` event for the assistant's `AUDIO` content with `stopReason` set to `END_TURN`. Once I treated that event as the end of the turn, every call finished cleanly.
+
+```python
+elif "contentEnd" in event:
+    ce = event["contentEnd"]
+    if ce.get("type") == "AUDIO" and ce.get("stopReason") == "END_TURN" and "first_audio" in self.marks:
+        # Nova 2.5 Sonic keeps the session open, so completionEnd only arrives
+        # after the session is closed. This event marks the end of the reply.
+        self.marks["turn_end"] = now
+        self.done.set()
+```
+
+Nova 2.5 Sonic can also start a reply during a pause in the middle of a longer caller turn, then cancel it with a `contentEnd` whose `stopReason` is `INTERRUPTED` when the caller keeps talking. The code drops the text of those cancelled replies. This happened once in the 20-call run, on `call-19`.
+
 ```python
 config = await AsyncBedrockRuntimeConfig.resolve(
     region=SETTINGS.region,
@@ -351,18 +388,18 @@ stream = await client.invoke_model_with_bidirectional_stream(
 )
 ```
 
-#### 5b. Smoke test with two calls
+#### 5c. Smoke test with two calls
 
 ```bash
 python -m src.benchmark --pipeline b --limit 2 --no-upload
 ```
 
-Expected result: two lines such as `call-01 [B_nova_sonic] first audio [PENDING LIVE RUN] ms`, and reply audio saved to `results/audio/B_nova_sonic_call-01_reply.wav`.
+Expected result: two lines such as `call-01 [B_nova_sonic] first audio 1062.2 ms, total 1601.4 ms, est. cost USD 0.00207`, and reply audio saved to `results/audio/B_nova_sonic_call-01_reply.wav`.
 
 [SCREENSHOT: Terminal output of the Pipeline B smoke test with two calls using Amazon Nova 2.5 Sonic]
 *Figure: Smoke testing Pipeline B on two calls.*
 
-#### 5c. Listen to the replies
+#### 5d. Listen to the replies
 
 Play the reply WAV files from both pipelines for the same call and compare how natural they sound.
 
@@ -391,10 +428,10 @@ Expected result: a Markdown comparison table printed in the terminal, and the fi
 
 #### 6c. Open the latency chart
 
-Open `results/latency_breakdown.png`. Pipeline A is split into speech-to-text, LLM and text-to-speech time, Pipeline B is shown as one speech-to-speech bar, and a dashed line marks the 500 ms reference.
+Open `results/latency_breakdown.png`. The left panel compares the measured end-to-end turn latency of both pipelines at p50 and p95, and a dashed line marks the 500 ms reference. The right panel shows each Pipeline A stage with its own p50 and p95.
 
-[SCREENSHOT: results/latency_breakdown.png showing stacked p50 and p95 bars for Pipeline A and Pipeline B against the 500 ms reference line]
-*Figure: Latency breakdown for both pipelines at p50 and p95.*
+![Latency chart with two panels: on the left, end-to-end turn latency from the end of caller speech to first agent audio, with Pipeline A at 2,625 ms p50 and 3,856 ms p95 and Pipeline B at 975 ms p50 and 1,117 ms p95, against the dashed 500 ms reference line; on the right, Pipeline A stage latencies at p50 and p95](../docs/latency_breakdown.png)
+*Figure: End-to-end turn latency for both pipelines and the Pipeline A stage breakdown, at p50 and p95.*
 
 ### Step 7 (Optional): Turn On the Private VPC and PrivateLink Endpoints
 
@@ -431,51 +468,55 @@ Flow logs arrive in S3 after a few minutes. To see them from inside the VPC, run
 
 | Stage | Pipeline A p50 (ms) | Pipeline A p95 (ms) | Pipeline B p50 (ms) | Pipeline B p95 (ms) |
 |---|---:|---:|---:|---:|
-| STT first partial (from first audio sent) | [PENDING LIVE RUN] | [PENDING LIVE RUN] | n/a | n/a |
-| STT final transcript (from end of speech) | [PENDING LIVE RUN] | [PENDING LIVE RUN] | n/a | n/a |
-| LLM time to first token (Amazon Ergo) | [PENDING LIVE RUN] | [PENDING LIVE RUN] | n/a | n/a |
-| LLM total (Amazon Ergo) | [PENDING LIVE RUN] | [PENDING LIVE RUN] | n/a | n/a |
-| TTS time to first audio byte (Amazon Polly) | [PENDING LIVE RUN] | [PENDING LIVE RUN] | n/a | n/a |
-| Nova Sonic caller transcript (from end of speech) | n/a | n/a | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Nova Sonic first assistant text (from end of speech) | n/a | n/a | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| **End-to-end: end of speech to first agent audio** | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| End-to-end: end of speech to last agent audio | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
+| STT first partial (from first audio sent) | 654 | 738 | n/a | n/a |
+| STT final transcript (from end of speech) | 672 | 765 | n/a | n/a |
+| LLM time to first token (Amazon Ergo) | 1,958 | 3,197 | n/a | n/a |
+| LLM total (Amazon Ergo) | 1,996 | 3,262 | n/a | n/a |
+| TTS time to first audio byte (Amazon Polly) | 110 | 185 | n/a | n/a |
+| Nova Sonic caller transcript (from end of speech) | n/a | n/a | 602 | 744 |
+| Nova Sonic first assistant text (from end of speech) | n/a | n/a | 865 | 1,007 |
+| **End-to-end: end of speech to first agent audio** | **2,625** | **3,856** | **975** | **1,117** |
+| End-to-end: end of speech to last agent audio | 2,702 | 3,985 | 1,766 | 2,164 |
 
 #### Cost per call
 
 | Metric | Pipeline A | Pipeline B |
 |---|---:|---:|
-| Estimated cost per call, mean (USD) | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Input tokens per call, mean | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Output tokens per call, mean | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Failed calls out of 20 | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
+| Estimated cost per call, mean (USD) | 0.00647 | 0.00287 |
+| Input tokens per call, mean | 117 | 1,179 |
+| Output tokens per call, mean | 580 | 191 |
+| Failed calls out of 20 | 0 | 0 |
 
 #### Results by call type
 
 | Call type | Calls | Pipeline A end-to-end first audio p50 (ms) | Pipeline B end-to-end first audio p50 (ms) |
 |---|---:|---:|---:|
-| Healthcare clinic | 10 | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Banking card support | 10 | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Short turns | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Medium turns | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
-| Complex turns | [PENDING LIVE RUN] | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
+| Healthcare clinic | 10 | 2,692 | 992 |
+| Banking card support | 10 | 2,265 | 959 |
+| Short turns | 6 | 2,519 | 1,031 |
+| Medium turns | 8 | 2,819 | 986 |
+| Complex turns | 6 | -306 | 880 |
 
 #### What the autopsy showed
 
-[PENDING LIVE RUN: two or three short paragraphs explaining which stage dominated Pipeline A, how Pipeline B compared, whether either pipeline stayed under the 500 ms reference, and anything surprising, based only on the real results.]
+Amazon Ergo dominated Pipeline A. The final Transcribe transcript arrived about 672 ms after the caller stopped speaking at p50, and Polly produced its first audio byte about 110 ms after it was asked. In between, Ergo took 1,958 ms at p50 and 3,197 ms at p95 just to produce its first token, and its full response took 1,996 ms at p50. Starting Polly on Ergo's first sentence helped, but it couldn't hide a model that spends most of its time reasoning before it says anything. Pipeline A ended up at 2,625 ms p50 and 3,856 ms p95 from the end of the caller's speech to the first agent audio.
+
+Pipeline B, Amazon Nova 2.5 Sonic, answered in 975 ms at p50 and 1,117 ms at p95. That is about 2.7 times faster than Pipeline A at p50 and about 3.5 times faster at p95, and it was also steadier: its slowest call took 1,138 ms. It was cheaper too, at USD 0.00287 per call on average compared with USD 0.00647 for Pipeline A. Neither pipeline got under the 500 ms reference, though. Even Nova 2.5 Sonic left roughly a second of silence after the caller stopped talking, so there is still room to tune endpointing and prompts.
+
+The surprise was in the complex turns. Four of the six complex calls (`call-09`, `call-15`, `call-17` and `call-19`) have a pause of about 600 ms between sentences, and on those calls Amazon Transcribe Streaming treated the pause as the end of the turn. Pipeline A answered the first sentence while the caller was still asking the second one, which is why its end-to-end latency is negative on those four calls and why the complex-turn p50 for Pipeline A is -306 ms. On two more calls with a pause (`call-11` and `call-13`), Transcribe also returned only the first sentence, but the reply started after the caller had finished. Nova 2.5 Sonic waited for the whole turn on all 20 calls and transcribed every sentence. For a cascaded pipeline, this is a turn-taking problem as much as a latency problem, and it is the kind of thing a caller experiences as the agent talking over them.
 
 ### Cost Estimate
 
 The benchmark is pay-per-use. These are the `us-east-1` on-demand list prices used by the code:
 
-- **Amazon Polly** for the 20 caller recordings and Pipeline A replies: USD 16 per million characters for neural voices (USD 30 for generative). Estimated: [PENDING LIVE RUN], well under USD 0.05.
-- **Amazon Transcribe Streaming**: USD 0.0001667 per second of audio. Estimated for 20 calls: [PENDING LIVE RUN], under USD 0.05.
-- **Amazon Ergo** (`us.amazon.ergo-1.0`, US Geo): USD 1.10 per million input tokens and USD 3.30 per million output tokens. Estimated: [PENDING LIVE RUN], under USD 0.02.
-- **Amazon Nova 2.5 Sonic**: USD 3.00 per million speech input tokens, USD 12.00 per million speech output tokens, USD 0.33 per million text input tokens and USD 2.75 per million text output tokens. Estimated: [PENDING LIVE RUN], under USD 0.30.
+- **Amazon Polly** for the 20 caller recordings and Pipeline A replies: USD 16 per million characters for neural voices (USD 30 for generative). In my run: USD 0.095 (USD 0.030 for the 20 caller recordings, 1,905 characters, plus USD 0.065 for the Pipeline A replies, 4,050 characters).
+- **Amazon Transcribe Streaming**: USD 0.0001667 per second of audio. In my run: USD 0.024 for 20 calls (142 seconds of streamed audio, including the trailing silence).
+- **Amazon Ergo** (`us.amazon.ergo-1.0`, US Geo): USD 1.10 per million input tokens and USD 3.30 per million output tokens. In my run: USD 0.041 for 20 calls (2,339 input and 11,609 output tokens).
+- **Amazon Nova 2.5 Sonic**: USD 3.00 per million speech input tokens, USD 12.00 per million speech output tokens, USD 0.33 per million text input tokens and USD 2.75 per million text output tokens. In my run: USD 0.057 for 20 calls (5,603 speech input, 17,972 text input, 2,602 speech output and 1,218 text output tokens).
 - **Amazon S3 and AWS KMS**: a few cents at most for a small number of objects and requests; the KMS key has no monthly charge until it is used beyond the free request allowance, and it is deleted at cleanup.
 - **AWS PrivateLink (optional)**: about USD 0.01 per hour per interface endpoint per Availability Zone, plus data processing. Three endpoints for one hour are about USD 0.03.
 
-**Total for the default run (without PrivateLink): estimated under USD 0.50.** The actual total from the live run: [PENDING LIVE RUN].
+**Total for the default run (without PrivateLink): estimated under USD 0.50.** The actual total from my live run, based on reported usage and list prices: about **USD 0.22**.
 
 ### Cleanup (in this order)
 
@@ -507,6 +548,9 @@ rm -rf .venv audio results/audio
 - **Symptom:** `ValidationException` saying the model ID is invalid for Amazon Ergo. **Likely cause:** calling `amazon.ergo-1.0` directly. **Fix:** use the inference profile `us.amazon.ergo-1.0`, because in-Region inference isn't supported for Ergo.
 - **Symptom:** `AttributeError: 'BedrockRuntime' object has no attribute 'invoke_model_with_bidirectional_stream'`. **Likely cause:** calling Nova Sonic through boto3, which hides this HTTP/2 operation. **Fix:** use `aws-sdk-bedrock-runtime` with `AWSCRTHTTPClient`, as `src/pipeline_b_nova_sonic.py` does.
 - **Symptom:** `pip` reports a dependency conflict between `amazon-transcribe` and `awscrt`. **Likely cause:** `amazon-transcribe` 0.6.4 declares `awscrt~=0.26.1`. **Fix:** install it with `pip install --no-deps amazon-transcribe==0.6.4`, which `scripts/deploy.sh` already does.
+- **Symptom:** `aws sts get-caller-identity` works, but Amazon Transcribe Streaming or Nova 2.5 Sonic fails to find credentials. **Likely cause:** you signed in with `aws login`, and the AWS CRT credential chain used by `amazon-transcribe` and `aws-sdk-bedrock-runtime` cannot read that session. **Fix:** the benchmark bridges the boto3-resolved credentials into environment variables in `src/config.py`; make sure you run it through `python -m src.benchmark`.
+- **Symptom:** Amazon Ergo returns empty or cut-off replies. **Likely cause:** `maxTokens` is too low, because Ergo spends output tokens on reasoning before the answer. **Fix:** raise `MAX_TOKENS` to 1024 or more; the default is 4096.
+- **Symptom:** the Nova 2.5 Sonic call never finishes even though the reply audio arrived. **Likely cause:** waiting for `completionEnd`, which Nova 2.5 Sonic only sends after the session is closed. **Fix:** treat the assistant `AUDIO` `contentEnd` with `stopReason` `END_TURN` as the end of the turn.
 - **Symptom:** `AccessDeniedException` from Amazon Bedrock. **Likely cause:** the identity lacks permission for the model or inference profile. **Fix:** attach the stack's `BenchmarkPolicyArn`, and check model access for Nova 2.5 Sonic and Amazon Ergo in the Amazon Bedrock console.
 - **Symptom:** the Nova Sonic session connects but never returns audio. **Likely cause:** credentials that the SDK cannot resolve, or trailing silence that is too short for turn detection. **Fix:** check `aws sts get-caller-identity`, and keep `trailing_silence_ms` at 2500 or higher.
 - **Symptom:** CloudFormation stack deletion fails with the bucket not empty. **Likely cause:** objects or flow logs were written after the bucket was emptied. **Fix:** run `aws s3 rm s3://<bucket> --recursive`, then delete the stack again, or rerun `scripts/teardown.sh`.
@@ -527,7 +571,7 @@ rm -rf .venv audio results/audio
 
 In this guide, I built a latency benchmark for private voice agents on AWS. A CloudFormation stack created a KMS key, an encrypted S3 bucket and a least-privilege policy, Amazon Polly generated 20 realistic caller recordings, and the same audio went through a cascaded pipeline (Amazon Transcribe Streaming, Amazon Ergo and Amazon Polly) and a speech-to-speech pipeline (Amazon Nova 2.5 Sonic). The harness timed every stage from the moment the caller stopped speaking to the first byte of agent audio.
 
-[PENDING LIVE RUN: one or two sentences summarizing the real result, for example which pipeline answered faster at p50 and p95 and what it cost per call.]
+Across the 20 calls, Amazon Nova 2.5 Sonic answered faster than the cascaded pipeline at both percentiles, with 975 ms p50 and 1,117 ms p95 against 2,625 ms p50 and 3,856 ms p95, and it cost less per call, USD 0.00287 against USD 0.00647. The cascaded pipeline also answered four complex calls before the caller had finished speaking, which no latency number alone would have shown.
 
 The main lesson is that "feels robotic" is measurable. When you split the wait into stages, you can see exactly where the milliseconds go and decide whether to tune a stage or change the architecture.
 

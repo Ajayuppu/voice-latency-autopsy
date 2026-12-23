@@ -49,7 +49,7 @@ class Settings:
     chunk_ms: int = 32  # streaming chunk size, paced in real time
     trailing_silence_ms: int = 2500  # silence streamed after the caller stops speaking
     # LLM
-    max_tokens: int = int(_env("MAX_TOKENS", "200"))
+    max_tokens: int = int(_env("MAX_TOKENS", "4096"))
     # Storage (from CloudFormation stack outputs)
     bucket: str = _env("RESULTS_BUCKET", "")
     kms_key_arn: str = _env("KMS_KEY_ARN", "")
@@ -58,6 +58,63 @@ class Settings:
     prompts_path: Path = PROJECT_ROOT / "data" / "prompts_20_calls.json"
     audio_dir: Path = PROJECT_ROOT / "audio"
     results_dir: Path = PROJECT_ROOT / "results"
+
+
+_SOURCE: str = ""
+_LOGIN_CREDS = None
+
+
+def ensure_sdk_credentials() -> str:
+    """Expose the credentials boto3 resolved (for example an `aws login` session) as
+    environment variables, because the AWS CRT credential chains used by
+    amazon-transcribe and aws-sdk-bedrock-runtime cannot read `aws login` sessions.
+
+    The refreshable boto3 credentials object is kept, so refresh_sdk_credentials() can
+    renew short-lived `aws login` session tokens during a long benchmark run.
+    Returns the boto3 credential source name. Nothing is printed or written to disk.
+    """
+    global _SOURCE, _LOGIN_CREDS
+    import boto3
+
+    creds = boto3.Session().get_credentials()
+    if creds is None:
+        return "none"
+    _SOURCE = creds.method
+    if creds.method != "env":
+        _LOGIN_CREDS = creds
+    refresh_sdk_credentials(force=True)
+    return creds.method
+
+
+def refresh_sdk_credentials(force: bool = False) -> bool:
+    """Copy fresh credentials into the environment. Returns True if they changed.
+
+    boto3 refreshes expiring `aws login` credentials on get_frozen_credentials().
+    """
+    if _LOGIN_CREDS is None:
+        return False
+    frozen = _LOGIN_CREDS.get_frozen_credentials()
+    changed = force or os.environ.get("AWS_SESSION_TOKEN") != (frozen.token or None) or os.environ.get(
+        "AWS_ACCESS_KEY_ID"
+    ) != frozen.access_key
+    if changed:
+        os.environ["AWS_ACCESS_KEY_ID"] = frozen.access_key
+        os.environ["AWS_SECRET_ACCESS_KEY"] = frozen.secret_key
+        if frozen.token:
+            os.environ["AWS_SESSION_TOKEN"] = frozen.token
+        else:
+            os.environ.pop("AWS_SESSION_TOKEN", None)
+    return changed
+
+
+def frozen_credentials():
+    """Return current frozen credentials (refreshing `aws login` sessions if needed), or None."""
+    if _LOGIN_CREDS is not None:
+        return _LOGIN_CREDS.get_frozen_credentials()
+    import boto3
+
+    creds = boto3.Session().get_credentials()
+    return creds.get_frozen_credentials() if creds is not None else None
 
 
 SETTINGS = Settings()

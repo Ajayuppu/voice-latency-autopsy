@@ -91,6 +91,7 @@ def _ergo_stream(bedrock, transcript: str, on_sentence) -> dict:
     text = ""
     sentence_sent = False
     usage: dict = {}
+    stop_reason = ""
     for event in response["stream"]:
         if "contentBlockDelta" in event:
             delta = event["contentBlockDelta"].get("delta", {})
@@ -99,9 +100,14 @@ def _ergo_stream(bedrock, transcript: str, on_sentence) -> dict:
                 if t_first is None:
                     t_first = time.perf_counter()
                 text += piece
-                if not sentence_sent and _SENTENCE_END.search(text):
+                boundary = _SENTENCE_END.search(text)
+                if not sentence_sent and boundary:
                     sentence_sent = True
-                    on_sentence(text.strip())
+                    # Send only up to the end of the first sentence. A streamed chunk can
+                    # carry the start of the next sentence too.
+                    on_sentence(text[: boundary.end()].strip())
+        elif "messageStop" in event:
+            stop_reason = event["messageStop"].get("stopReason", "")
         elif "metadata" in event:
             usage = event["metadata"].get("usage", {})
     t_done = time.perf_counter()
@@ -113,12 +119,14 @@ def _ergo_stream(bedrock, transcript: str, on_sentence) -> dict:
         "t_done": t_done,
         "text": text.strip(),
         "usage": usage,
+        "stop_reason": stop_reason,
     }
 
 
 def _polly_stream(polly, text: str, marks: dict) -> bytes:
     """Synthesize with Amazon Polly and timestamp the first and last audio bytes."""
-    marks["tts_request"] = time.perf_counter()
+    # Keep the first Polly request time; the remainder request must not overwrite it.
+    marks.setdefault("tts_request", time.perf_counter())
     response = polly.synthesize_speech(
         Engine=SETTINGS.polly_engine,
         VoiceId=SETTINGS.polly_agent_voice,
@@ -197,11 +205,9 @@ async def run_call(call: dict, wav_path, session: Optional[boto3.Session] = None
             await asyncio.wait_for(final_ready.wait(), timeout=timeout)
         except asyncio.TimeoutError:
             pass
-        await sender
-        try:
-            await asyncio.wait_for(handler, timeout=10)
-        except asyncio.TimeoutError:
-            handler.cancel()
+        # Do not wait for the sender here: it keeps streaming the trailing silence in real
+        # time, and the output handler only finishes once the stream closes. Waiting for
+        # either delayed the Ergo request by up to trailing_silence_ms.
 
         transcript = " ".join(collector.segments).strip()
         metrics.transcript = transcript
@@ -219,6 +225,11 @@ async def run_call(call: dict, wav_path, session: Optional[boto3.Session] = None
         if remainder:
             polly_texts.append(remainder)
             polly_tasks.append(asyncio.ensure_future(speak(remainder)))
+        await sender
+        try:
+            await asyncio.wait_for(handler, timeout=10)
+        except asyncio.TimeoutError:
+            handler.cancel()
         for task in polly_tasks:
             if isinstance(task, asyncio.Future):
                 await task
@@ -257,7 +268,13 @@ async def run_call(call: dict, wav_path, session: Optional[boto3.Session] = None
             "polly_characters": polly_chars,
             "polly_requests": polly_texts,
             "streamed_audio_seconds": round(streamed_seconds, 2),
+            "ergo_stop_reason": ergo["stop_reason"],
+            "ergo_max_tokens": SETTINGS.max_tokens,
         }
+        if not ergo["text"]:
+            metrics.error = f"Amazon Ergo returned no answer text (stopReason={ergo['stop_reason']})"
+        elif "tts_first_byte" not in marks:
+            metrics.error = "Amazon Polly returned no audio"
     except Exception as exc:  # keep the benchmark going and record the failure
         metrics.error = f"{type(exc).__name__}: {exc}"
     return metrics, bytes(polly_audio)

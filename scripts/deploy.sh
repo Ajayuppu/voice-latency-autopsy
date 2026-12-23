@@ -10,8 +10,8 @@ log "Checking prerequisites"
 require_cmd aws
 require_cmd python3
 
-PY_VERSION="$(python3 -c 'import sys; print("%d.%02d" % sys.version_info[:2])')"
-if [ "${PY_VERSION}" -lt 312 ]; then
+PY_MINOR="$(python3 -c 'import sys; print(sys.version_info[0] * 100 + sys.version_info[1])')"
+if [ "${PY_MINOR}" -lt 312 ]; then
   die "Python 3.12 or newer is required (aws-sdk-bedrock-runtime needs it). Found $(python3 --version)."
 fi
 
@@ -28,7 +28,7 @@ log "Deploying CloudFormation stack"
 aws cloudformation deploy \
   --stack-name "${STACK_NAME}" \
   --template-file "${PROJECT_ROOT}/infra/private-voice-benchmark.yaml" \
-  --capabilities CAPABILITY_IAM \
+  --capabilities CAPABILITY_NAMED_IAM \
   --parameter-overrides "EnablePrivateLink=${ENABLE_PRIVATE_LINK}" \
   --tags Project=voice-latency-autopsy \
   --no-fail-on-empty-changeset
